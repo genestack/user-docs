@@ -140,7 +140,8 @@ To remove samples from your study, hover over samples you would like to exclude,
 If you need to narrow the list of samples shown in the study (for example, filter by organism to get only samples obtained
 from H. sapiens). To do so, click on the “Filters” button in the upper-left corner. This will show a metadata summary, where for
 each column of the table the list of values and the number of samples with these values are specified. Columns with no value
-in any sample are not in the table: they are listed above it.
+in any sample are not in the table: they are listed above it. Columns with the same value in every sample are not in the
+table either: a block above the table shows each of them once, with its value.
 
 ![image](doc-odm-user-guide/images/filters-1.png)
 
