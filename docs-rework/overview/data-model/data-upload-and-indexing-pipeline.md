@@ -111,9 +111,8 @@ The import job is an **ETL (Extract → Transform → Load)** pipeline that proc
 the file as a *stream of chunks* rather than loading it all into memory at once.
 This is what lets ODM ingest very large files.
 
-1. **Extract**: the source file is downloaded (via the Rclone storage gateway
-   when it lives in external or object storage) and decompressed on the fly as it
-   streams in.
+1. **Extract**: the source file is downloaded through ODM's storage service and
+   decompressed on the fly as it streams in.
 2. **Transform**: each record is passed through the filters defined by the
    import specification.
 3. **Load**: records are batched into chunks and delivered to the Applications
