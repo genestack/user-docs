@@ -15,6 +15,10 @@ Use `PUT /api/v1/jobs/{jobExecId}/restart` to restart a job that has failed or w
 
 This is useful when a job failed due to a transient issue (for example, a temporary connectivity problem). Provide the `jobExecId` returned by the original import call.
 
+A job started before the upgrade to ODM 1.66 cannot be restarted: the call answers `409` with hint `A0010`. Submit the import again.
+
+When ODM fails to create the attached file from an uploaded file (`POST /api/v1/jobs/import/file/multipart`), it deletes the upload. The restarted job fails with hint `A0012`: upload the file again in a new import.
+
 ## Stop a running job
 
 Use `PUT /api/v1/jobs/{jobExecId}/stop` to cancel a job that is currently running.
@@ -29,7 +33,7 @@ Stop and restart behave differently depending on the entity type being imported:
 
 **Signal files** (expression, variant, flow cytometry): these are processed very quickly, so stopping and restarting has limited practical use in most cases.
 
-**Attachment files** (documents, images, and other attached files): handled as a single unit. Stop and restart are not applicable.
+**Attachment files** (documents, images, and other attached files): stop is not applicable. A restart retries the import. For an uploaded file, see [Restart a failed job](#restart-a-failed-job).
 
 ## Concurrent imports
 
