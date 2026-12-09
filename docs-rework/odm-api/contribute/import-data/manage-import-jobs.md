@@ -17,7 +17,7 @@ This is useful when a job failed due to a transient issue (for example, a tempor
 
 A job started before the upgrade to ODM 1.66 cannot be restarted: the call answers `409` with hint `A0010`. Submit the import again.
 
-When ODM fails to create the attached file from an uploaded file (`POST /api/v1/jobs/import/file/multipart`), it deletes the upload. A restart of that job then fails with hint `A0012`: upload the file again in a new import.
+When ODM fails to create the attached file from an uploaded file (`POST /api/v1/jobs/import/file/multipart`), it deletes the upload. The restarted job fails with hint `A0012`: upload the file again in a new import.
 
 ## Stop a running job
 
@@ -33,7 +33,7 @@ Stop and restart behave differently depending on the entity type being imported:
 
 **Signal files** (expression, variant, flow cytometry): these are processed very quickly, so stopping and restarting has limited practical use in most cases.
 
-**Attachment files** (documents, images, and other attached files): stop is not applicable. A restart reruns the failed steps, or fails with hint `A0012` if ODM has deleted the uploaded file (see [Restart a failed job](#restart-a-failed-job)).
+**Attachment files** (documents, images, and other attached files): stop is not applicable. A restart retries the import. For an uploaded file, see [Restart a failed job](#restart-a-failed-job).
 
 ## Concurrent imports
 

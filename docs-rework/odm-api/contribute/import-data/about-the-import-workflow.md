@@ -43,7 +43,7 @@ The **Sample Source ID** attribute is used as the default key for linking data t
 
 The API accepts files hosted at HTTP/HTTPS URLs, S3 URIs, and NFS paths for files stored in mounted ODM storage. For direct file upload without an external URL, use the multipart upload endpoints. See [Multipart uploads reference](multipart-uploads-reference.md).
 
-An NFS path (`file://`) must lie under the mounted storage: `/local_data`, unless your administrator configured other directories. HTTP/HTTPS links to local or internal hosts, such as `localhost` or `169.254.169.254`, answer `400`.
+An NFS path (`file://`) must lie under the mounted storage, `/local_data` unless your administrator configured other directories, with no `..` segment or symbolic link. HTTP/HTTPS links to loopback or link-local hosts, such as `localhost` or `169.254.169.254`, are refused too. Both answer `400`.
 
 ## The asynchronous job model
 
