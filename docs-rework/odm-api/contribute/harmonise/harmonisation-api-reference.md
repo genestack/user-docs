@@ -209,6 +209,8 @@ A `transformation` payload has `version` `2`. A transformation made before this 
 | `files` | Every file of the package, `study.tsv` and `samples.tsv` first: its `name`, its `entity`, `study`, `samples`, `libraries`, `preparations`, `data`, `metadata` or `other`, `imported`, `true` for the files the `export` step imports into ODM and `false` for those it only uploads, its `size` in bytes, `row_count` and `column_count`, and a preview: the first 200 `columns` and the first 50 `rows`, each cell cut to 200 characters. |
 | `errors` | Each part of Transform that failed, its `path`, `study`, `samples` or `measurements`, and its `message`. The other parts still wrote their files. |
 | `dropped` | Each column of the source data the package leaves out: its `block`, its `column` and the `reason`. |
+| `measurements` | Each measurement entity of the entity schema, linked or not: its id, `measurement`, its ODM `data_class`, `written`, `true` when its data file is in the package, that `file`, `data_<name>.tsv`, and the `reason` it was written or skipped. |
+| `issues` | What Transform left open: each issue's `path`, `study`, `samples` or `measurements`, and its `description`. |
 | `plan_yaml` | The plan Transform made for the samples, in YAML, cut to 200,000 characters; empty when the samples part failed before it made one. |
 | `usage` | The LLM, its tokens and the time it took. |
 | `omitted` | What the summary left out to stay bounded. |
