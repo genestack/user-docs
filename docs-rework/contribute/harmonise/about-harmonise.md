@@ -24,7 +24,7 @@ A run takes a study through three phases, in order:
 
 1. **Extract** reads the files of a folder in the storage into tables, and the objects in them, such as samples.
 2. **Transform** maps what was extracted to the fields of a template: it plans the mapping, carries out the plan, and checks the result.
-3. **Export** writes the harmonised study to the storage, as a package of files, and imports its study and samples into ODM.
+3. **Export** builds the harmonised study's files and imports its study and samples into ODM.
 
 Each time a phase runs, it makes an **attempt**, a step of the run named after its phase and number, such as `extract-1` or `transform-2`. When an extract or a transform attempt succeeds, you review what it produced on the run page, then do one of two things:
 

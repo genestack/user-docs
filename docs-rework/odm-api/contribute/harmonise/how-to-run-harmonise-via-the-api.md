@@ -141,7 +141,7 @@ A run takes a study through three phases, extract, transform and export, each an
     POST /api/v1/harmonisation/runs/{id}/export
     ```
 
-    The request has no body. The step, `export-1`, writes the Package to the run's `defaultBucket` under `harmonisation/runs/<run id>/<step id>/`, and imports its study and samples into ODM as you, linked. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession`, the `sampleGroupAccession`, the `packageBucket` and the `packageKeys`.
+    The request has no body. The step, `export-1`, builds the harmonised study's files in the run's processing environment, and imports its `study.tsv` and `samples.tsv` into ODM as you, through the multipart imports `POST /api/v1/jobs/import/study/multipart` and `POST /api/v1/jobs/import/samples/multipart`, then links the samples to the study. ODM keeps the two files, as it keeps every file uploaded to an import (see [Multipart uploads reference](../import-data/multipart-uploads-reference.md#data-management)). The export writes no file to a bucket. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
 
     A failed export can be asked for again. But one that failed part-way may have imported the study, and perhaps the samples, already: its `error` then names them, for example `Import into ODM failed: … (imported before it: study GSF…)`. Check for them in ODM, and delete them, before you export again, or the retry imports a second study.
 

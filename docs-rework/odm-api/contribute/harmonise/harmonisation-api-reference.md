@@ -57,7 +57,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `finishedAt` | When the run ended; set once it is `FINISHED` or `FAILED`. |
 | `exitCode` | Exit code of the run's process; `0` after a clean finish. Absent if it never ran. |
 | `reason` | Why the run waits, failed or ended as it did, for example `ErrImagePull` or `Finished before its Pod was ready`. |
-| `defaultBucket` | The bucket a `list-files` or an `extract` step reads when it names none, and the one an `export` step writes its Package to. |
+| `defaultBucket` | The bucket a `list-files` or an `extract` step reads when it names none. |
 | `bucket`, `path` | The folder the run was started on: the bucket, the run's `defaultBucket` if the start named none, and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. |
 | `connected` | Whether the run's processing environment is connected to ODM now; `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
@@ -91,7 +91,7 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 | `bucket`, `path` | What a `list-files` or an `extract` step reads, or the listing an `upload-to-odm` step uploads. |
 | `files` | What a `list-files` step found: each file's `key`, `size` in bytes and `lastModified`. Absent in run lists. |
 | `keys` | The files an `upload-to-odm` step uploads. |
-| `upload` | What an `upload-to-odm` or an `export` step imported into ODM: `studyAccession`, `sampleGroupAccession` and `expressionGroupAccessions`, empty for an export; for an export, also `packageBucket` and `packageKeys`, where it wrote the Package. |
+| `upload` | What an `upload-to-odm` or an `export` step imported into ODM: `studyAccession`, `sampleGroupAccession` and `expressionGroupAccessions`, empty for an export. |
 | `templateId` | The template a `transform` step harmonises to. |
 | `basedOn` | The attempt a `transform` or an `export` step is built on: the one approved, for example `extract-2`. |
 | `revises` | The attempt of the same phase an `extract` or a `transform` step revises; absent for the first attempt of a phase. |

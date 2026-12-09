@@ -52,9 +52,9 @@ Once a transformation has succeeded, the run takes no more extractions: the extr
 
 ## Export into ODM
 
-The export writes the harmonised study, as a package of files, to the storage, under `harmonisation/runs/<run number>/<step>/`, and imports its study and samples into ODM as you, linked to each other.
+The export builds the harmonised study's files in the run's processing environment, and imports its study and samples into ODM as you, linked to each other. It writes no file to the storage the run reads from.
 
-1. Wait until the attempt, `export-1`, has `SUCCEEDED`. The run page shows the **Study** and the **Samples** it imported, by accession, and the **Package**: where it was written, `s3://<bucket>/harmonisation/runs/<run number>/export-1/`, and how many files it has.
+1. Wait until the attempt, `export-1`, has `SUCCEEDED`. The run page shows the **Study** and the **Samples** it imported, by accession.
 2. Open the study in ODM to check it.
 
 The export does not import expression data.
