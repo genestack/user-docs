@@ -54,7 +54,7 @@ The behaviour of stop and restart actions depends on the type of file being proc
 | --- | --- |
 | Metadata files (studies, samples, libraries, preparations) | Stop and restart are supported. The job resumes from where it left off. |
 | Signal files (expression, flow cytometry, variant) | Processed quickly; stop and restart have limited practical use. |
-| Attachment files | Stop is not applicable. A restart of an import from a link copies the file again, or reruns only the failed steps once ODM has created the attached file. A restart of an import of an uploaded file fails with hint `A0012` after ODM has deleted the upload. |
+| Attachment files | Stop is not applicable. A restart reruns the failed steps, or fails with hint `A0012` if ODM has deleted the uploaded file. |
 
 ## Related
 
