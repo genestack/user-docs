@@ -29,10 +29,10 @@ A run can start only if the response's `status` is `USABLE`. A `404 Not Found` r
 POST /api/v1/harmonisation/runs
 ```
 
-The body names the folder the run works on, `path`, and optionally its `bucket`, the run's default one when absent:
+The body names the folder the run works on: its `bucket`, and its `path` in the bucket. Both are required:
 
 ```json
-{"path": "harmonisation-demo/study-1"}
+{"bucket": "bio-test-data", "path": "harmonisation-demo/study-1"}
 ```
 
 The response, `201 Created`, is the new run:
@@ -43,15 +43,14 @@ The response, `201 Created`, is the new run:
   "status": "PENDING",
   "startedBy": "curator@example.com",
   "createdAt": "2026-10-24T17:19:08Z",
-  "defaultBucket": "odm",
-  "bucket": "odm",
+  "bucket": "bio-test-data",
   "path": "harmonisation-demo/study-1",
   "connected": false,
   "steps": []
 }
 ```
 
-Record the `id`: every other call about the run takes it. A start without a body, or with a blank `path` (`""` or `/`), is refused with `400 Bad Request`. If you have no usable credentials, it is refused with `409 Conflict`. In both cases no run is created.
+Record the `id`: every other call about the run takes it. A start without a body, without `bucket` or `path`, with a blank `bucket` or `path` (`""` or `/`), or with a bucket that is not a valid S3 bucket name, is refused with `400 Bad Request`. If you have no usable credentials, it is refused with `409 Conflict`. In both cases no run is created.
 
 ## Step 3: Wait until the run is ready
 

@@ -38,7 +38,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 
 | Status | When |
 | --- | --- |
-| `400 Bad Request` | A run id that is not a number, or an invalid body, such as a run start without `path`, or with a blank one (`""` or `/`), a first extraction without `path`, or with a blank one, a first transformation without `templateId`, or feedback outside its [limits](#feedback): see each endpoint in Swagger. |
+| `400 Bad Request` | A run id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; a first extraction without `path`, or with a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, no credentials saved, or no provider with this id. |
@@ -57,8 +57,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `finishedAt` | When the run ended; set once it is `FINISHED` or `FAILED`. |
 | `exitCode` | Exit code of the run's process; `0` after a clean finish. Absent if it never ran. |
 | `reason` | Why the run waits, failed or ended as it did, for example `ErrImagePull` or `Finished before its Pod was ready`. |
-| `defaultBucket` | The bucket a `list-files` or an `extract` step reads when it names none. |
-| `bucket`, `path` | The folder the run was started on: the bucket, the run's `defaultBucket` if the start named none, and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. |
+| `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. A `list-files` step or a first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. `bucket` is absent on runs started before runs named a bucket. |
 | `connected` | Whether the run's processing environment is connected to ODM now; `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
 
@@ -104,10 +103,10 @@ What `POST /api/v1/harmonisation/runs` takes:
 
 | Field | Description |
 | --- | --- |
+| `bucket` | Required. The bucket of the folder. Blank, or not a valid S3 bucket name, is refused with `400 Bad Request`. |
 | `path` | Required. The folder of the study's files in the bucket. Blank (`""` or `/`) is refused with `400 Bad Request`. |
-| `bucket` | The bucket of the folder. The run's `defaultBucket` when absent. |
 
-The body of `POST /api/v1/harmonisation/runs/{id}/steps` is optional: `bucket`, the run's `defaultBucket` when absent, and `path`, a folder in the bucket, the whole bucket when absent.
+The body of `POST /api/v1/harmonisation/runs/{id}/steps` is optional: `bucket`, the run's `bucket` when absent, and `path`, a folder in the bucket, the whole bucket when absent.
 
 ### Phases
 
