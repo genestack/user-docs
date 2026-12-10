@@ -117,6 +117,14 @@ A run takes a study through three stages, Read, Transform and Import, as the ste
 
     When the entity schema has a `title`, the run's `study` names it, with the `accession` and each measurement's ODM `data_class` as `tags`: see [Run](harmonisation-api-reference.md#run).
 
+    The step's `storedFiles` lists the files of the folder, which the run stored in ODM before Read read them: each file's `path` in the folder, its `size` and its `fileId`. To download one:
+
+    ```text
+    GET /api/v1/harmonisation/runs/{id}/files/{fileId}
+    ```
+
+    The response is the file. See [Stored files](harmonisation-api-reference.md#stored-files).
+
 3. To rerun Read, extract again with `feedback` naming the latest successful extract step. The new attempt, `extract-2`, has `revises` `extract-1`, and reads the same bucket and path unless you give others:
 
     ```json
@@ -144,6 +152,8 @@ A run takes a study through three stages, Read, Transform and Import, as the ste
 
     The step, `transform-1`, has `basedOn` set to the latest successful extract step, which becomes `APPROVED`. Once it has `SUCCEEDED`, read its review (`reviewKind` `transformation`) as in item 2. Its payload has `version` `2` and lists every file of the package in `files`, `study.tsv` and `samples.tsv` first, each with `imported`, a preview of its first rows, and its row and column counts; `errors` lists the parts of Transform that failed, and `dropped` the source columns the package leaves out. Once the step has sent its review payload, the run's `study` names the study the package makes, its `title` and `tags`, in place of the extraction's: see [Run](harmonisation-api-reference.md#run).
 
+    The step's `storedFiles` lists every file of the package, to download as in item 2.
+
     If `transform-1` `FAILED`, transform again with the same `templateId`. Once a transformation has succeeded, a `transform` request with `feedback` naming it is accepted, and runs Transform again on the same extraction and template, without the comments: the run does not use them. The UI does not offer this.
 
 5. To approve the transformation, export it:
@@ -154,7 +164,7 @@ A run takes a study through three stages, Read, Transform and Import, as the ste
 
     The request has no body. The step, `export-1`, imports the `study.tsv` and `samples.tsv` of the transformation's package into ODM as you, exactly as the transformation's review lists them, through the multipart imports `POST /api/v1/jobs/import/study/multipart` and `POST /api/v1/jobs/import/samples/multipart`, then links the samples to the study. ODM keeps the two files, as it keeps every file uploaded to an import (see [Multipart uploads reference](../import-data/multipart-uploads-reference.md#data-management)).
 
-    The other files of the package are not imported, and the export writes no file to a bucket. An export of a package without `study.tsv` or `samples.tsv` fails before it imports anything. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
+    The other files of the package are not imported: download them from the transformation's `storedFiles`. The export writes no file to a bucket. An export of a package without `study.tsv` or `samples.tsv` fails before it imports anything. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
 
     A failed export can be asked for again. But one that failed part-way may have imported the study, and perhaps the samples, already: its `error` then names them, for example `Import into ODM failed: … (imported before it: study GSF…)`. Check for them in ODM, and delete them, before you export again, or the retry imports a second study.
 
@@ -176,7 +186,7 @@ Finishing is the only call that ends a run, and the UI's **Cancel run** button m
 GET /api/v1/harmonisation/runs
 ```
 
-Returns every run you started, newest first, those that are over included. Runs in the list carry their steps without the files the steps found and without your feedback, and their `study` once an extraction or a transformation has named one; read a single run for the full record. Runs are never deleted.
+Returns every run you started, newest first, those that are over included. Runs in the list carry their steps without the files the steps found or stored and without your feedback, and their `study` once an extraction or a transformation has named one; read a single run for the full record. Runs are never deleted.
 
 ## Related
 

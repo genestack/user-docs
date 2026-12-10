@@ -55,7 +55,7 @@ You cannot start a run until you have saved credentials that ODM can use. A run 
 
 ## Runs are kept
 
-A run is never deleted. ODM keeps its record for good: its status and times, the steps you asked for and their results, every attempt with what you reviewed and the comments you made, and who asked for what and when. Once a run is over and its processing environment is gone, its page reads as it did, and the Harmonise page still lists it.
+A run is never deleted. ODM keeps its record for good: its status and times, the steps you asked for and their results, every attempt with what you reviewed and the comments you made, and who asked for what and when. It also keeps the files the run stored: a copy of each file a Read attempt read, and every file of the package a Transform attempt wrote, which you can download from the run page. Once a run is over and its processing environment is gone, its page reads as it did, and the Harmonise page still lists it.
 
 The run's own technical log is not shown in ODM: it goes to the logs of the cluster ODM runs on, where your administrator can read it.
 

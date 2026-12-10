@@ -24,6 +24,7 @@ Times are ISO 8601, in UTC.
 | `POST /api/v1/harmonisation/runs/{id}/export` | Curators | Starts an `export` step, Import: approves the latest transformation | `201`, the step |
 | `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/review` | Curators | Reads the review payload of an `extract` or a `transform` step | `200`, the [review](#review) |
 | `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/entity-schema` | Curators | Reads the entity schema page of an `extract` step | `200`, the [entity schema page](#entity-schema-page), `text/html` |
+| `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` | Curators | Downloads a file an `extract` or a `transform` step of the run stored, also once the run is over | `200`, the [file](#stored-files), `application/octet-stream` |
 | `POST /api/v1/harmonisation/runs/{id}/finish` | Curators | Finishes a run. ODM also finishes a run once its export succeeded | `200`, the run |
 | `GET /api/v1/harmonisation/llm-credentials` | Curators | Reads your credentials, without the key | `200`, the credentials |
 | `PUT /api/v1/harmonisation/llm-credentials` | Curators | Saves your credentials, replacing any saved before | `200`, the credentials |
@@ -39,12 +40,12 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 
 | Status | When |
 | --- | --- |
-| `400 Bad Request` | A run id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; a first extraction without `path`, or with a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
+| `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; a first extraction without `path`, or with a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
-| `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no credentials saved, or no provider with this id. |
+| `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
 | `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; an upload before any listing found files; a phase the run cannot take now (see [Phases](#phases)); adding a provider whose id is in use. |
-| `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached. Retry later. |
+| `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached. A file download answers it only when the database or ODM's storage cannot be reached. Retry later. |
 
 ## Run
 
@@ -100,6 +101,7 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 | `failure` | For a failed step that called the LLM, its [cause](#llm-failures), where the run can tell it. |
 | `bucket`, `path` | What a `list-files` or an `extract` step reads, or the listing an `upload-to-odm` step uploads. |
 | `files` | What a `list-files` step found: each file's `key`, `size` in bytes and `lastModified`. Absent in run lists. |
+| `storedFiles` | The files an `extract` or a `transform` step stored in ODM, each with its `path`, `fileId` and `size`: see [Stored files](#stored-files). Empty until the step has stored any; absent for other steps and in run lists. |
 | `keys` | The files an `upload-to-odm` step uploads. |
 | `upload` | What an `upload-to-odm` or an `export` step imported into ODM: `studyAccession`, `sampleGroupAccession` and `expressionGroupAccessions`, empty for an export. |
 | `templateId` | The template a `transform` step harmonises to. |
@@ -214,13 +216,34 @@ A `transformation` payload has `version` `2`. A transformation made before this 
 | `usage` | The LLM, its tokens and the time it took. |
 | `omitted` | What the summary left out to stay bounded. |
 
-The `export` step imports the `study.tsv` and `samples.tsv` of `files` exactly as the transformation wrote them, and writes no file to a bucket.
+The `export` step imports the `study.tsv` and `samples.tsv` of `files` exactly as the transformation wrote them, and writes no file to a bucket. The `transform` step's `storedFiles` holds the files of the package in full, to download: see [Stored files](#stored-files).
 
 ### Entity schema page
 
 What `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/entity-schema` returns: `entity_schema.html` of an `extract` step's review payload, a self-contained HTML page that draws the study's entities and the id links between them. It has its script and styles inline, and loads nothing from the network. It never changes once the step has its review payload.
 
 ODM serves it as `text/html; charset=utf-8`, with `X-Content-Type-Options: nosniff` and a `Content-Security-Policy` of its own, `sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:`, so that it can be shown in an `iframe` by its URL. It answers `404 Not Found` when the step is not an `extract` step, has no review payload, or has no entity schema, or when its `html` is empty, as it is when the entity schema has an `error`.
+
+## Stored files
+
+What a step's `storedFiles` lists, and what `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` downloads. The run stores these files in ODM's internal storage, where they stay once its processing environment is gone. ODM never deletes them.
+
+| Field | Description |
+| --- | --- |
+| `path` | The file's path, `/`-separated. For an `extract` step, its key relative to the folder the step read, for example `raw/samples.csv`. For a `transform` step, its path within the package, for example `study.tsv`. |
+| `fileId` | The file's id in ODM's storage: the `{fileId}` to download it with. |
+| `size` | Size in bytes. |
+
+Which files a step stores:
+
+- **`extract`**: every file of the folder, before Read reads them, so a failed extraction has them too. The run stores a folder once: an extraction of a folder the run has read before lists the files stored then, with the same `fileId`s.
+- **`transform`**: every file the attempt wrote into the package, once Transform has returned its result, with errors or not: `study.tsv`, `samples.tsv`, `libraries.tsv` and `preparations.tsv` when the study needs them, and each `data_<name>.tsv` and `metadata_<name>.tsv`. A transform that fails before its result stores nothing; one that fails later lists the files it stored.
+
+A step adds files to `storedFiles` while it runs: read the list once the step has ended.
+
+A step that cannot store a file fails, and its `error` names the file and the storage's error, for example `Failed to store the input file raw/samples.csv in ODM's storage: …` or `Failed to store the Package file study.tsv in ODM's storage: …`. Its `storedFiles` lists the files it stored before.
+
+The download returns the file's bytes as `application/octet-stream`, an attachment named after the last segment of `path`. It takes the same access as `GET /api/v1/harmonisation/runs/{id}`, and answers `404 Not Found` when no step of the run stored a file with this `fileId`, or when ODM's storage no longer has the file.
 
 ## LLM credentials
 

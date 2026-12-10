@@ -43,6 +43,15 @@ Read stores the blocks of every file, then draws the study's entity schema from 
 
 If every file failed, the attempt fails and the run page shows why. Start the extraction again.
 
+### Download the input files
+
+Before Read reads the files, the run stores a copy of every file of the folder in ODM. If it cannot store one, the attempt fails, and its error names the file, for example *Failed to store the input file raw/samples.csv in ODM's storage: …*.
+
+While the **Read** card is picked, and before any stage has a result, the run page lists the stored files below the **Review** panel and its supporting views: an **Input files** list for each Read attempt that stored files, newest first, headed by the attempt, such as `extract-1`, with its number of files and their total size. Each row has the file's path in the folder, its size and a **Download** link, and the file downloads under the last part of its path, for example `samples.csv`. Click the **Read** card to pick it.
+
+- An attempt that failed, is still running, or was superseded keeps its list, marked **failed**, **running** or **superseded**. So you can download the files of a first Read that failed.
+- The run stores a folder once: a rerun of Read on the same folder lists the same files.
+
 ## Review what Read found
 
 Read's **Findings** are:
@@ -81,11 +90,17 @@ If Transform failed, the run page shows why, and the **Transform** card offers *
 
 Your approval is kept on the page only: if you reload the page before you import, the run is back at Transform, and you approve it again.
 
+### Download the package files
+
+Once Transform has its result, with errors or not, the run stores every file it wrote into the package in ODM. A Transform that fails before its result stores nothing; one that fails later lists the files it stored. If the run cannot store a file, the attempt fails, and its error names the file, for example *Failed to store the Package file study.tsv in ODM's storage: …*.
+
+While the **Transform** card is picked, the run page lists the stored files below the **Review** panel and its supporting views: a **Package files** list for each Transform attempt that stored files, newest first, with the same rows and marks as the **Input files** lists. Each file downloads in full, the files the import does not import included.
+
 ## Import into ODM
 
 The Import stage shows the **Package to import**: every file of the package, with its entity, rows, columns and size, and a preview of the file you select. A file of one row, such as `study.tsv`, shows as a record, as in **Harmonised data**. Each file has its own preview here, the data and the metadata of a measurement included.
 
-The import sends ODM `study.tsv` and `samples.tsv`, marked **imported into ODM**, and ODM imports them as you, as the study and its samples, linked to each other. It sends them exactly as the preview shows them: it does not build the package again. The import writes no file to the S3 storage. The other files of the package are not imported: they stay in the run's own storage, which ODM deletes once the run is over (see [Run lifecycle](run-lifecycle.md#working-ready-and-running)).
+The import sends ODM `study.tsv` and `samples.tsv`, marked **imported into ODM**, and ODM imports them as you, as the study and its samples, linked to each other. It sends them exactly as the preview shows them: it does not build the package again. The import writes no file to the S3 storage. The other files of the package are not imported: see [Download the package files](#download-the-package-files).
 
 1. Click **Import into ODM**. The run uploads `study.tsv` and `samples.tsv` to ODM, which imports them.
 2. Wait until the attempt, `export-1`, has succeeded. **Import result** shows the study, with a link to it in ODM, and the rows of the files that went in. The package stays below it.
