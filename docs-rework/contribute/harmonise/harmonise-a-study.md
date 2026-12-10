@@ -5,76 +5,118 @@ tab: contribute
 
 # How to harmonise a study
 
-This guide explains how to take a study through a Harmonise run: extract its files, review what was extracted, transform it to a template, review the result, and export it into ODM. At each review you either approve the attempt or request changes to it. For what phases, attempts and reviews are, see [About Harmonise](about-harmonise.md#phases-attempts-and-review).
+This guide explains how to take a study through a Harmonise run in three stages: **Read** its files, **Transform** them into a package of files for a template, and **Import** that package into ODM. You review the result of Read and of Transform before the next stage starts. For what stages, attempts and reviews are, see [About Harmonise](about-harmonise.md#stages-attempts-and-review).
 
 ## Prerequisites
 
 - Membership of the **Curator** group.
-- LLM credentials for a provider that uses the OpenAI API, saved on your Profile page. Transform needs one: with another provider, the transform fails. Extract works without one, but then reads the files by their names and ignores the comments you make when you request changes. See [Save your LLM credentials](save-your-llm-credentials.md#which-provider-to-choose).
+- LLM credentials for a provider that uses the OpenAI API, saved on your Profile page. Transform needs one, and so does the entity schema that Read draws: with another provider, Read draws no entity schema, and the run cannot go on to Transform. See [Save your LLM credentials](save-your-llm-credentials.md#which-provider-to-choose).
 - The study's raw files in a folder of the S3 storage your ODM instance is set up with.
 - A run started on the study's folder. See [Start and finish a run](start-and-finish-a-run.md#start-a-run).
 
-The run takes one phase at a time: while an attempt is in progress, the run takes no other phase until it ends. Each attempt can take several minutes, as the run calls the LLM many times.
+The run takes one stage at a time: while an attempt is in progress, the run takes no other until it ends. Each attempt can take several minutes, as the run calls the LLM many times.
 
-## Extract the files
+## The run page
 
-When you start a run with **New run**, you name the study's folder, and the run extracts it by itself once it is `READY`. See [Start a run](start-and-finish-a-run.md#start-a-run).
+The run page shows the three stages as cards, **Step 1 Read**, **Step 2 Transform** and **Step 3 Import**. Each card says where its stage is, for example **Running**, **Needs you**, **Done** or **Failed**, and what its latest attempt produced. The card that needs you holds the buttons, and the number of errors left to decide, or **Ready to approve** when there are none.
 
-1. Wait for the attempt, `extract-1`, on the run's page. If it failed, the **Extract** form returns with the folder filled in: correct the folder, and the bucket if the folder is not in the run's default one, then click **Extract**.
-2. Wait until the attempt has `SUCCEEDED`. Its review then shows every file of the folder and how it was read, the objects extracted from the files, such as samples, and the findings, the problems the run noticed.
+Above the cards, a bar shows the study the run harmonises, its title and its tags. Once Read has drawn an entity schema with a title, the bar shows that title, the study's accession, and the kind of data of each measurement. Once Transform has a result, the bar shows the study Transform made instead, with tags for the assay, the species, the samples' diseases and the source. Before either, the bar reads *Study: known after Read*.
 
-If the attempt `FAILED`, the run page shows why. Start the extraction again.
+Under the cards, the **Review** panel lists the **Findings** of the stage the run is at, errors first. Beside it, three supporting views show the data:
 
-## Review the extraction
+| View | What it shows |
+| --- | --- |
+| **Source data** | The files of the folder, the blocks Read found in each, such as a table or a sheet, and the first lines of each file and block. A **Matrix** block has labelled rows as well as labelled columns: its first column, the row labels, is shaded like its header row. |
+| **Entity schema** | A diagram of the study's entities, the study, its samples, the entities between them and the measurements, and the id links between them. |
+| **Harmonised data** | The package Transform wrote, with the first rows of each file and its row and column counts. A file of one row, such as `study.tsv`, shows as a record, a line per field with its value. Each file has a tab, except a measurement whose `data_<name>.tsv` and `metadata_<name>.tsv` are both in the package: they share one tab, with the metadata first, under a toggle, **Metadata** and its file name, that starts open, and the data table below it. **Hide columns empty in the preview** hides the columns of a table that have no values in those rows; on a record, **Hide fields empty in the preview** hides its empty fields. Available once Transform has a result. |
 
-Read the attempt's review, then do one of the following:
+**Entity schema** is available once Read has drawn one. When Read could not draw it, the view is disabled and says why.
 
-- **The extraction is right.** Click **Approve and transform**, check the template to harmonise to, `public_studies` by default, and confirm. This starts the transformation; see [Transform the extraction](#transform-the-extraction).
-- **Something is wrong.** Click **Request changes** and write your comments, one per row. Each row has a **Comment** and an optional context, what the comment is about; clicking **Comment** beside a file, a read, an object or a field of the review fills the context in for you. Leave the context empty for a comment on the whole attempt. Then click **Rerun extract with these comments**. The run extracts the same folder again, as a new attempt, `extract-2`, that takes your comments into account. Review that attempt in turn.
+## Read the files
 
-You can request changes as often as you need. Each new attempt revises the previous one, and once it succeeds, the previous one is marked **Superseded**.
+When you start a run with **New run**, you name the study's folder, and the run reads it by itself once it is `READY`. See [Start a run](start-and-finish-a-run.md#start-a-run).
+
+Read stores the blocks of every file, then draws the study's entity schema from them.
+
+1. Wait for the attempt, `extract-1`. If it failed, the **Extract** form returns with the folder filled in: correct the folder, and the bucket if the folder is not in the run's default one, then click **Extract**.
+2. Once the attempt has succeeded, the **Read** card shows how many files the folder has, and how many were read, failed, or have no reader for their format.
+
+If every file failed, the attempt fails and the run page shows why. Start the extraction again.
+
+## Review what Read found
+
+Read's **Findings** are:
+
+- each file that could not be read, as an error;
+- why Read could not draw the entity schema, as an error;
+- each issue of the entity schema: a warning when the run measured it on the ids, for example a link whose ids do not all match, or a note when the LLM raised it.
+
+Check the files in **Source data** and the entities and their links in **Entity schema**, then do one of the following:
+
+- **What Read found is right.** Click **Approve as it is** on the **Read** card. This starts Transform, to the template `public_studies`; see [Transform](#transform). After that, Read can no longer be rerun. **Approve as it is** is disabled while Read has no entity schema, as Transform needs one.
+- **Something is wrong.** Write a comment on a finding, or click **Comment** on a file or a block in **Source data**. **My comments** lists your comments. Then click **Rerun with N changes**, which replaces **Approve as it is** once you have a comment. The run reads the same folder again, as a new attempt, `extract-2`.
 
 !!! note
-    Requesting changes to an extraction needs a provider that uses the OpenAI API. With another provider, the new attempt reads the files by their names again and does not use your comments: its review says *Feedback was not used, as no model is configured*.
+    ODM keeps your comments with the new attempt, but Read does not use them: it reads the files and draws the entity schema again without them.
 
-## Transform the extraction
+## Transform
 
-The transformation plans how the extracted data maps to the template's fields, carries out the plan, and checks the result, all in one attempt.
+Transform writes the package for the template from the entity schema, in three parts: the study, the samples and the measurements. A part that fails is reported, and the others still write their files. The package has these files:
 
-1. Wait until the attempt, `transform-1`, has `SUCCEEDED`. Its review shows the plan, how it ran, the entities it produced, where each field's values come from, and the findings.
-2. Read the review, then do one of the following:
-    - **The transformation is right.** Click **Approve and export**. This starts the export; see [Export into ODM](#export-into-odm).
-    - **Something is wrong.** Click **Request changes**, write your comments, for example on a field such as `Sample.Disease`, and click **Rerun transform with these comments**. The run plans the transformation again, as a new attempt on the same extraction and template, then carries out and checks the new plan.
+| File | What it holds |
+| --- | --- |
+| `study.tsv` | The study. |
+| `samples.tsv` | The samples. |
+| `libraries.tsv`, `preparations.tsv` | The libraries and preparations, when Transform decides the study needs them. |
+| `data_<name>.tsv` | A measurement, as one matrix with a column per sample: for each kind of data, the measurement Transform ranks highest. |
+| `metadata_<name>.tsv` | The metadata of that measurement, such as how it was processed. |
 
-A plan that is not valid, or that could not be carried out, still comes to review, with findings that say what went wrong: request changes to it.
+1. Wait until the attempt, `transform-1`, has succeeded. The **Transform** card shows the package's files, with the rows of the study, samples, libraries and preparations, and how many data and metadata files there are.
+2. Read Transform's **Findings**: each part that failed, as an error, and each column of the source data that the package leaves out, with why, as a note. Check the files in **Harmonised data**.
+3. Click **Approve as it is** on the **Transform** card. This opens the Import stage; nothing is sent to the run yet.
 
-Once a transformation has succeeded, the run takes no more extractions: the extraction you approved is final for the run. To extract the files again, finish the run and start a new one.
+Transform takes no comments. Once it has succeeded, the run takes no more Read attempts, and the run page offers no rerun of Transform: to get a different result, finish the run and start a new one.
 
-## Export into ODM
+If Transform failed, the run page shows why, and the **Transform** card offers **Try again**, which runs Transform again on the same Read attempt.
 
-The export writes the harmonised study, as a package of files, to the storage, under `harmonisation/runs/<run number>/<step>/`, and imports its study and samples into ODM as you, linked to each other.
+Your approval is kept on the page only: if you reload the page before you import, the run is back at Transform, and you approve it again.
 
-1. Wait until the attempt, `export-1`, has `SUCCEEDED`. The run page shows the **Study** and the **Samples** it imported, by accession, and the **Package**: where it was written, `s3://<bucket>/harmonisation/runs/<run number>/export-1/`, and how many files it has.
-2. Open the study in ODM to check it.
+## Import into ODM
 
-The export does not import expression data.
+The Import stage shows the **Package to import**: every file of the package, with its entity, rows, columns and size, and a preview of the file you select. A file of one row, such as `study.tsv`, shows as a record, as in **Harmonised data**. Each file has its own preview here, the data and the metadata of a measurement included. Each file is marked:
 
-Once the export has succeeded, the run takes no more phases: a second export would import the study again.
+- **imported into ODM**: `study.tsv` and `samples.tsv`. ODM imports them as you, as the study and its samples, linked to each other.
+- **uploaded only**: every other file. It is written to the storage with the rest of the package, and not imported.
 
-If the export `FAILED`, the run page shows why, and you can export the same transformation again. But an export that failed part-way may have imported the study, and perhaps the samples, already: its error then names them, for example *Import into ODM failed: … (imported before it: study GSF…)*. Before you export again, find what it names in ODM and delete it, or the new export imports a second study.
+The import writes the files exactly as the preview shows them: it does not build the package again.
+
+1. Click **Import into ODM**. The run writes every file of the package to the storage, under `harmonisation/runs/<run number>/export-1/`, then imports `study.tsv` and `samples.tsv`.
+2. Wait until the attempt, `export-1`, has succeeded. **Import result** shows the study, with a link to it in ODM, the rows of the files that went in, and where the package is. The package stays below it.
+3. Click **Open in ODM** to check the study.
+
+The import does not import expression data.
+
+Once the import has succeeded, the run takes no more stages: a second import would import the study again.
+
+If the import failed, the run page shows why, and **Import into ODM** runs it again. But an import that failed part-way may have imported the study, and perhaps the samples, already: its error then names them, for example *Import into ODM failed: … (imported before it: study GSF…)*. Before you import again, find what it names in ODM and delete it, or the new import imports a second study.
+
+!!! note
+    The import needs `study.tsv` and `samples.tsv`. If the study or the samples part of Transform failed, the package lacks one of them, and the import fails before it writes anything. The run page offers no rerun of Transform then: start a new run.
 
 ## Finish the run
 
-ODM finishes the run itself once the export has succeeded. To end a run earlier, click **Cancel run**: see [Finish a run](start-and-finish-a-run.md#finish-a-run). The run's attempts, reviews and your comments stay on its page for good.
+ODM finishes the run itself once the import has succeeded. To end a run earlier, click **Cancel run**: see [Finish a run](start-and-finish-a-run.md#finish-a-run). The run's attempts, their reviews and your comments are kept for good.
 
-## Superseded attempts
+## Later attempts
 
-An attempt is superseded once a later attempt of the same phase has succeeded. A superseded attempt stays on the run page, marked **Superseded**, with its review and the comments made on it, but you can no longer approve it or request changes to it: only the latest successful attempt of a phase can be reviewed.
+The run page shows the latest attempt of each stage. A rerun of Read is a new attempt: once it succeeds, it replaces the attempt before it, which ODM marks as superseded. An attempt that fails changes nothing: the attempt before it is still the one you review.
 
-An attempt that fails changes nothing: the attempt before it is still the one under review, and you can approve it or request changes to it again.
+## Runs from before this version
+
+A run whose Transform ran on the earlier version of Harmonise shows the note *Transformed on the earlier pipeline. Its plan, questions and package are not shown.* in place of Transform's review, and nothing else of that transformation. **Harmonised data** stays disabled. Its **Import result** shows the study it imported, without the package.
 
 ## Related
 
-- [About Harmonise](about-harmonise.md#phases-attempts-and-review), what phases, attempts and reviews are.
-- [Save your LLM credentials](save-your-llm-credentials.md), the credentials the phases call the LLM with.
-- [How to run Harmonise via the API](../../odm-api/contribute/harmonise/how-to-run-harmonise-via-the-api.md), the same phases through the API.
+- [About Harmonise](about-harmonise.md#stages-attempts-and-review), what stages, attempts and reviews are.
+- [Save your LLM credentials](save-your-llm-credentials.md), the credentials the stages call the LLM with.
+- [How to run Harmonise via the API](../../odm-api/contribute/harmonise/how-to-run-harmonise-via-the-api.md), the same stages through the API.

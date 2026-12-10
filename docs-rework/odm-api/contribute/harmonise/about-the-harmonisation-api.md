@@ -16,7 +16,7 @@ For what Harmonise is and how a run behaves, see [About Harmonise](../../../cont
 
 The API lives under `/api/v1/harmonisation` and has three resources:
 
-- **Runs**, at `/api/v1/harmonisation/runs`. A run is one working session of Harmonise, which ODM starts as a processing environment of its own. You start a run, ask it for steps, which it takes one at a time, take a study through its phases, extract, transform and export, reviewing each attempt, and finish it. Each run is identified by its number: runs are numbered 1, 2, 3, … in the order they start, across the ODM instance.
+- **Runs**, at `/api/v1/harmonisation/runs`. A run is one working session of Harmonise, which ODM starts as a processing environment of its own. You start a run, ask it for steps, which it takes one at a time, take a study through its stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`, reviewing the attempts of Read and Transform, and finish it. Each run is identified by its number: runs are numbered 1, 2, 3, … in the order they start, across the ODM instance.
 - **LLM credentials**, at `/api/v1/harmonisation/llm-credentials`. Your own provider, model and API key, which every run you start uses.
 - **LLM providers**, at `/api/v1/harmonisation/llm-providers`. The providers, and their models, that credentials choose from.
 
@@ -37,7 +37,7 @@ You cannot start a run without LLM credentials that ODM can use: the start is re
 
 ## Runs are kept
 
-Runs are never deleted, and the API has no `DELETE` for them. A run that is over reads as it did: its status, times and steps, with what each step found or imported. The list of runs returns every run you started, newest first, those that are over included.
+Runs are never deleted, and the API has no `DELETE` for them. A run that is over reads as it did: its status, times and steps, with what each step found or imported, and the review payloads of its `extract` and `transform` steps, with the entity schema page of each `extract` step. The list of runs returns every run you started, newest first, those that are over included.
 
 A run's technical log is not part of the API. The run writes it to the logs of the cluster ODM runs on, where your administrator can read it.
 
