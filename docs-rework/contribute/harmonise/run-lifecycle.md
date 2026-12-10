@@ -16,7 +16,7 @@ For what a run is, see [About Harmonise](about-harmonise.md).
 | `PENDING` | The run has started, and its processing environment is being set up. It cannot take steps yet. |
 | `READY` | The run is waiting for your next step. |
 | `RUNNING` | The run is taking a step. Steps you ask for meanwhile wait for their turn. |
-| `FINISHING` | The run was finished, by you or by ODM after its export. It completes the step in progress, then shuts down. |
+| `FINISHING` | The run was finished, by you or by ODM after its import. It completes the step in progress, then shuts down. |
 | `FINISHED` | The run shut down after it was finished. Final. |
 | `FAILED` | The run ended before it could shut down cleanly. Final. |
 
@@ -32,8 +32,8 @@ stateDiagram-v2
     PENDING --> FINISHED: Cancel run, never came up
     READY --> FINISHING: Cancel run
     RUNNING --> FINISHING: Cancel run
-    READY --> FINISHING: export succeeded, ODM finishes the run
-    RUNNING --> FINISHING: export succeeded, ODM finishes the run
+    READY --> FINISHING: import succeeded, ODM finishes the run
+    RUNNING --> FINISHING: import succeeded, ODM finishes the run
     FINISHING --> FINISHED: shut down
     PENDING --> FAILED
     READY --> FAILED
@@ -61,13 +61,13 @@ Once ready, the run is `READY`. It takes the steps you ask for one at a time, in
 
 A step that fails does not end the run: the run goes on to the next step, or waits for one.
 
-The phases of a run, extract, transform and export, do not wait for their turn: the run takes one only when it is `READY`, with no step waiting or in progress. For the phases and their review, see [About Harmonise](about-harmonise.md#phases-attempts-and-review).
+The stages of a run, Read, Transform and Import (the steps `extract`, `transform` and `export`), do not wait for their turn: the run takes one only when it is `READY`, with no step waiting or in progress. For the stages and their review, see [About Harmonise](about-harmonise.md#stages-attempts-and-review).
 
 Each run has storage of its own for the files it works on, of a size your administrator sets, and it is deleted once the run is over. A step that runs out of that storage fails with an error that starts `No space left` and says how much the run has. If your steps need more, let your administrator know.
 
 ## Finishing: FINISHING and FINISHED
 
-Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its export succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down, which the run page lists as its last step, `shutdown`. Once its processing environment has stopped and been removed, the run is `FINISHED`. Finishing a run again, or a run that is over, changes nothing.
+Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its import succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down, which the run page lists as its last step, `shutdown`. Once its processing environment has stopped and been removed, the run is `FINISHED`. Finishing a run again, or a run that is over, changes nothing.
 
 A run you finish while it is still `PENDING` shuts down as soon as it is ready. If its processing environment never came up, there is nothing to shut down: the run is `FINISHED` at once, with the reason `Finished before its Pod was ready`.
 
@@ -84,7 +84,7 @@ A failed run keeps its record, with the steps it took and their results. Steps i
 
 ## Time limit
 
-A run is bounded in time, from when its processing environment starts: one hour, unless your administrator set another limit. The limit covers the whole run, including a step that never ends: a run still open when it is reached is `FAILED`. Cancel a run you are done with before its export.
+A run is bounded in time, from when its processing environment starts: one hour, unless your administrator set another limit. The limit covers the whole run, including a step that never ends: a run still open when it is reached is `FAILED`. Cancel a run you are done with before its import.
 
 ## Related
 

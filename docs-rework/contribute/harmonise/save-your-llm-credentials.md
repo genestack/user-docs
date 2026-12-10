@@ -14,12 +14,12 @@ Harmonise runs call a large language model (LLM) with your own API key. This gui
 
 ## Which provider to choose
 
-The phases of a run call the LLM through the OpenAI API:
+The stages of a run call the LLM through the OpenAI API:
 
-- **Transform** needs a provider that uses the OpenAI API. With another provider, the transformation fails, saying that your provider does not support the API it needs.
-- **Extract** uses the LLM to decide how to read each file when your provider uses the OpenAI API. With another provider, it decides from the files' names only, and requesting changes to an extraction does nothing new: the new attempt ignores your comments, and its review says *Feedback was not used, as no model is configured*.
+- **Read** reads most file formats without the LLM. It needs a provider that uses the OpenAI API for xlsx, docx and PDF files, and to draw the study's entity schema. With another provider, those files fail to read, and Read draws no entity schema.
+- **Transform** needs a provider that uses the OpenAI API, and the entity schema. With another provider, the transformation fails, saying that your provider does not support the API it needs.
 
-To take a study through every phase, choose such a provider, `openai` for example, and a key for it. Ask your Harmonisation Administrator which of your instance's providers use the OpenAI API.
+To take a study through every stage, choose such a provider, `openai` for example, and a key for it. Ask your Harmonisation Administrator which of your instance's providers use the OpenAI API.
 
 ## Save your credentials
 
@@ -71,7 +71,7 @@ A step can also fail for another reason, such as an answer from the provider tha
 
 A run keeps the credentials it started with, so a key you fix applies to the next run, not to the run that found the problem.
 
-An extraction or a transformation that calls the LLM fails for the same causes, and says so in the same way. A transformation also fails when your provider does not use the OpenAI API: see [Which provider to choose](#which-provider-to-choose).
+A transformation that calls the LLM fails for the same causes, and says so in the same way. Read fails only when no file of the folder could be read: a file that the LLM could not read is listed as failed, and an entity schema that the LLM could not draw is reported as an error of Read. A transformation also fails when your provider does not use the OpenAI API: see [Which provider to choose](#which-provider-to-choose).
 
 ## Related
 

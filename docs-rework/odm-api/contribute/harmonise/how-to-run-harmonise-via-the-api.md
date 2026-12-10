@@ -5,7 +5,7 @@ tab: odm-api
 
 # How to run Harmonise via the API
 
-This guide covers the end-to-end steps of a Harmonise run through the Harmonisation API: check your credentials, start a run, wait until it is ready, ask it for steps, take a study through its phases, and finish it.
+This guide covers the end-to-end steps of a Harmonise run through the Harmonisation API: check your credentials, start a run, wait until it is ready, ask it for steps, take a study through its stages, and finish it.
 
 For the concepts behind runs, see [About the Harmonisation API](about-the-harmonisation-api.md). For every field of a run, see the [Harmonisation API reference](harmonisation-api-reference.md).
 
@@ -65,7 +65,7 @@ Poll the run until its `status` is `READY`. ODM then queues the first extraction
 A `READY` or `RUNNING` run takes steps. Each request queues one step after those asked for before and returns it, `201 Created`; the run takes them one at a time. A run that cannot take a step, because it is not ready yet or is already finishing or over, refuses it with `409 Conflict`.
 
 !!! note
-    The phases of a run (Step 5) are not queued like this: see [Step 5](#step-5-take-a-study-through-the-phases). For every step a run can take, see the [Harmonisation API reference](harmonisation-api-reference.md#steps).
+    The stages of a run (Step 5) are not queued like this: see [Step 5](#step-5-take-a-study-through-the-stages). For every step a run can take, see the [Harmonisation API reference](harmonisation-api-reference.md#steps).
 
 For example, to have the run check your LLM key with the provider:
 
@@ -83,9 +83,9 @@ POST /api/v1/harmonisation/runs/{id}/check-llm
 
 Poll the run (`GET /api/v1/harmonisation/runs/{id}`) to follow its steps: its `steps` array lists every step you asked for, in order, each with its own `status`. A failed step carries an `error`, and, for a step that called the LLM, a `failure` naming the cause where it is known. A failed step does not end the run.
 
-## Step 5: Take a study through the phases
+## Step 5: Take a study through the stages
 
-A run takes a study through three phases, extract, transform and export, each an attempt you review before the next: see [Phases, attempts and review](../../../contribute/harmonise/about-harmonise.md#phases-attempts-and-review). A phase is accepted only when the run is `READY` with no step queued or running; otherwise it is refused with `409 Conflict`. Poll the run until it is `READY` before each request. Transform needs LLM credentials for a provider whose `api` is `OPENAI`. So does feedback on an extraction: with another provider, extract reads the files by their names and ignores the comments.
+A run takes a study through three stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`: see [Stages, attempts and review](../../../contribute/harmonise/about-harmonise.md#stages-attempts-and-review). A stage is accepted only when the run is `READY` with no step queued or running; otherwise it is refused with `409 Conflict`. Poll the run until it is `READY` before each request. Use LLM credentials for a provider whose `api` is `OPENAI`: with another provider, `extract` fails on xlsx, docx and PDF files and draws no entity schema, and `transform` fails.
 
 1. Wait for the first extraction. ODM queues `extract-1` when the run is `READY`, so you send no request. Once it has `SUCCEEDED`, the step carries `reviewKind` `extraction` and `review` `AWAITING`. If it `FAILED`, extract again with a `path`, and a `bucket` if it is not the run's:
 
@@ -105,22 +105,32 @@ A run takes a study through three phases, extract, transform and export, each an
     GET /api/v1/harmonisation/runs/{id}/steps/extract-1/review
     ```
 
-    The response is `{"stepId", "kind", "payload"}`, where `payload` is a JSON object in the format `kind` names. It never changes, so read it once.
+    The response is `{"stepId", "kind", "payload"}`, where `payload` is a JSON object in the format `kind` names: for an extraction, the files, the blocks read from them, the files that failed, and the `entity_schema`. It never changes, so read it once. For the fields, see [Review](harmonisation-api-reference.md#review).
 
-3. To request changes, extract again with `feedback` naming the latest successful extract step. The new attempt, `extract-2`, has `revises` `extract-1`, and reads the same bucket and path unless you give others:
+    If `payload.entity_schema.error` is set, Read drew no entity schema, and a `transform` step on this extraction fails. Otherwise, the entity schema page draws the entities and their id links:
+
+    ```text
+    GET /api/v1/harmonisation/runs/{id}/steps/extract-1/entity-schema
+    ```
+
+    The response is an HTML page, `text/html`, to open in a browser or an `iframe`.
+
+    When the entity schema has a `title`, the run's `study` names it, with the `accession` and each measurement's ODM `data_class` as `tags`: see [Run](harmonisation-api-reference.md#run).
+
+3. To rerun Read, extract again with `feedback` naming the latest successful extract step. The new attempt, `extract-2`, has `revises` `extract-1`, and reads the same bucket and path unless you give others:
 
     ```json
     {
       "feedback": {
         "attemptStepId": "extract-1",
         "comments": [
-          {"context": "object:samples", "comment": "One row per sample, not per file."}
+          {"context": "file:raw/samples.csv", "comment": "One row per sample, not per file."}
         ]
       }
     }
     ```
 
-    A comment's `context` is free text, such as `file:raw/samples.csv` or `field:Sample.Disease`, or empty for the whole attempt. Once `extract-2` has succeeded, `extract-1` is `superseded`, with `review` `CHANGES_REQUESTED`.
+    A comment's `context` is free text, such as `file:raw/samples.csv` or `entity_schema`, or empty for the whole attempt. ODM keeps the comments with the step, and the run does not use them: it reads the folder and draws the entity schema again. Once `extract-2` has succeeded, `extract-1` is `superseded`, with `review` `CHANGES_REQUESTED`.
 
 4. To approve the extraction, transform it, naming the template:
 
@@ -132,7 +142,9 @@ A run takes a study through three phases, extract, transform and export, each an
     {"templateId": "public_studies"}
     ```
 
-    The step, `transform-1`, has `basedOn` set to the latest successful extract step, which becomes `APPROVED`. Once it has `SUCCEEDED`, read its review (`reviewKind` `transformation`) as in item 2. To request changes, transform again with `feedback` naming the latest successful transform step: the new attempt keeps its extraction and template.
+    The step, `transform-1`, has `basedOn` set to the latest successful extract step, which becomes `APPROVED`. Once it has `SUCCEEDED`, read its review (`reviewKind` `transformation`) as in item 2. Its payload has `version` `2` and lists every file of the package in `files`, `study.tsv` and `samples.tsv` first, each with `imported`, a preview of its first rows, and its row and column counts; `errors` lists the parts of Transform that failed, and `dropped` the source columns the package leaves out. Once the step has sent its review payload, the run's `study` names the study the package makes, its `title` and `tags`, in place of the extraction's: see [Run](harmonisation-api-reference.md#run).
+
+    If `transform-1` `FAILED`, transform again with the same `templateId`. Once a transformation has succeeded, a `transform` request with `feedback` naming it is accepted, and runs Transform again on the same extraction and template, without the comments: the run does not use them. The UI does not offer this.
 
 5. To approve the transformation, export it:
 
@@ -140,7 +152,9 @@ A run takes a study through three phases, extract, transform and export, each an
     POST /api/v1/harmonisation/runs/{id}/export
     ```
 
-    The request has no body. The step, `export-1`, builds the harmonised study's files in the run's processing environment, and imports its `study.tsv` and `samples.tsv` into ODM as you, through the multipart imports `POST /api/v1/jobs/import/study/multipart` and `POST /api/v1/jobs/import/samples/multipart`, then links the samples to the study. ODM keeps the two files, as it keeps every file uploaded to an import (see [Multipart uploads reference](../import-data/multipart-uploads-reference.md#data-management)). The export writes no file to a bucket. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
+    The request has no body. The step, `export-1`, imports the `study.tsv` and `samples.tsv` of the transformation's package into ODM as you, exactly as the transformation's review lists them, through the multipart imports `POST /api/v1/jobs/import/study/multipart` and `POST /api/v1/jobs/import/samples/multipart`, then links the samples to the study. ODM keeps the two files, as it keeps every file uploaded to an import (see [Multipart uploads reference](../import-data/multipart-uploads-reference.md#data-management)).
+
+    The other files of the package are not imported, and the export writes no file to a bucket. An export of a package without `study.tsv` or `samples.tsv` fails before it imports anything. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
 
     A failed export can be asked for again. But one that failed part-way may have imported the study, and perhaps the samples, already: its `error` then names them, for example `Import into ODM failed: … (imported before it: study GSF…)`. Check for them in ODM, and delete them, before you export again, or the retry imports a second study.
 
@@ -162,7 +176,7 @@ Finishing is the only call that ends a run, and the UI's **Cancel run** button m
 GET /api/v1/harmonisation/runs
 ```
 
-Returns every run you started, newest first, those that are over included. Runs in the list carry their steps without the files the steps found and without your feedback; read a single run for the full record. Runs are never deleted.
+Returns every run you started, newest first, those that are over included. Runs in the list carry their steps without the files the steps found and without your feedback, and their `study` once an extraction or a transformation has named one; read a single run for the full record. Runs are never deleted.
 
 ## Related
 

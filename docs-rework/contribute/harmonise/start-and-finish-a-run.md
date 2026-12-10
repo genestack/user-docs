@@ -20,17 +20,17 @@ This guide explains how to start a Harmonise run, how to finish it, and how to f
 3. In **Bucket**, enter the name of the bucket, for example `bio-test-data`.
 4. In **Dataset folder**, enter the path of the folder that holds the study's files, within the bucket, for example `harmonisation-demo/GSE266358`.
 5. Click **Start run**. The new run's page opens.
-6. Wait while the run is `PENDING`: ODM is setting up its processing environment. Once the run is `READY`, it extracts the folder by itself, as its first attempt, `extract-1`.
+6. Wait while the run is `PENDING`: ODM is setting up its processing environment. Once the run is `READY`, it reads the folder by itself, as its first attempt, `extract-1`.
 
 **Start run** stays disabled until you enter a bucket and a folder. If **New run** is disabled, point at it to see why. Usually it is because you have no LLM credentials ODM can use: follow the link to your Profile page and save them.
 
-If the first extraction fails, the run page says why, and its **Extract** form returns with the bucket and the folder filled in: correct them and click **Extract**.
+If this first Read fails, the run page says why, and its **Extract** form returns with the bucket and the folder filled in: correct them and click **Extract**.
 
-Between its start and its finish, the run takes a study through its phases: see [How to harmonise a study](harmonise-a-study.md).
+Between its start and its finish, the run takes a study through its stages, Read, Transform and Import: see [How to harmonise a study](harmonise-a-study.md).
 
 ## Finish a run
 
-ODM finishes a run itself once its export has succeeded. Finish any other run once you are done with it. An open run keeps its processing environment, and fails when it reaches its time limit (see [Run lifecycle](run-lifecycle.md#time-limit)).
+ODM finishes a run itself once its import has succeeded. Finish any other run once you are done with it. An open run keeps its processing environment, and fails when it reaches its time limit (see [Run lifecycle](run-lifecycle.md#time-limit)).
 
 1. Open the run: select **Harmonise** in the three-line menu and click the run in the list.
 2. Click **Cancel run**, at the top of the run's page. The run is `FINISHING`: the step in progress runs to its end, the steps that have not started are skipped, and the run shuts down.
@@ -40,7 +40,7 @@ ODM finishes a run itself once its export has succeeded. Finish any other run on
 
 ## Find a run again
 
-The Harmonise page lists every run you started, those that are over included. Runs are never deleted: click any row to open the run's page, with its steps and their results as they were, every attempt and its review included.
+The Harmonise page lists every run you started, those that are over included. Runs are never deleted: click any row to open the run's page, with its steps and their results as they were, and the latest attempt of each stage with its review.
 
 The list groups runs by dataset folder, the folder that the run's latest extraction named. Each group shows the folder's name, its location, such as `s3://<bucket>/harmonisation-demo/GSE266358`, and how many runs it has. The group with the newest run comes first, and runs are newest first within a group. Runs that have not named a folder yet are in the last group, **No folder named yet**. A group shows its 6 newest runs: click **Show N more runs** for the others, and **Show fewer runs** to hide them again.
 
@@ -49,8 +49,8 @@ Each run shows the following:
 | Column | What it shows |
 | --- | --- |
 | Run ID | The run's number, for example *Run 42*. |
-| Study Description | A dash, for now. |
-| Stage | Three segments, one per phase: **Files read**, **Transformed** and **Imported**. A label says where the run is: *Now: …* while it works, *Waiting at: …* while it waits for you, *Stopped at: …* once it ended without an import, and *Imported* once it imported a study. |
+| Study Description | The study the run harmonises, its title and its tags, the same as the bar on the run page: from Read, then from Transform once it has a result. A dash before Read names a study, and for runs read before this version. |
+| Stage | Three segments, one per stage: **Read**, **Transformed** and **Imported**. A label says where the run is: *Now: …* while it works, *Waiting at: …* while it waits for you, *Stopped at: …* once it ended without an import, and *Imported* once it imported a study. |
 | Status | Where the run stands, in five statuses: see the table below. Point at a status to see why the run has it. |
 | Decisions | *1 decision required* while the run waits for you, *All clear* otherwise, and a dash for a run that is **Failed** or **Cancelled**. |
 | Author | Who started the run. |
@@ -62,7 +62,7 @@ The list reads a run's status from its state and its steps:
 | --- | --- |
 | In progress | The run is `PENDING`, or a step is waiting for its turn or in progress. |
 | Waiting for human | The run is `READY` and waits for your next step: name a folder to extract, review the latest attempt, or try again after a failed attempt. |
-| Imported | An export succeeded, or an upload to ODM succeeded and no extract, transform or export step came after it: the study is in ODM. The run may still be open, or have failed after the import. Finish an open run once you are done with it. |
+| Imported | An import (an `export` step) succeeded, or an upload to ODM succeeded and no extract, transform or export step came after it: the study is in ODM. The run may still be open, or have failed after the import. Finish an open run once you are done with it. |
 | Failed | The run is `FAILED`, without an import. |
 | Cancelled | You finished the run, which is `FINISHING` or `FINISHED`, without an import. |
 

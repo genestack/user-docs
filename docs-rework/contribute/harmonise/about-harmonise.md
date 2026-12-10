@@ -14,53 +14,38 @@ Harmonise prepares the raw files of a study for ODM with the help of a large lan
 
 A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run waits for your instructions. It takes them one at a time, in the order you give them: an instruction you give while another is in progress waits for its turn. Each instruction is a step of the run, and the run page lists them with their results.
 
-A run stays open until it is finished: ODM finishes it once its export succeeded, and you finish it with **Cancel run**. A step, once started, runs to its end, and finishing a run waits for it. The Harmonise page lists a run finished without an import as **Cancelled**; see [Find a run again](start-and-finish-a-run.md#find-a-run-again). For the states a run goes through, see [Run lifecycle](run-lifecycle.md).
+A run stays open until it is finished: ODM finishes it once its import succeeded, and you finish it with **Cancel run**. A step, once started, runs to its end, and finishing a run waits for it. The Harmonise page lists a run finished without an import as **Cancelled**; see [Find a run again](start-and-finish-a-run.md#find-a-run-again). For the states a run goes through, see [Run lifecycle](run-lifecycle.md).
 
 Runs are numbered 1, 2, 3, … in the order they start, across your ODM instance, and named by their number, for example *Run 42*. A run is yours: only the Curator who started it sees it and steers it.
 
-## Phases, attempts and review
+## Stages, attempts and review
 
-A run takes a study through three phases, in order:
+A run takes a study through three stages, in order. The API names them by their steps, `extract`, `transform` and `export`:
 
-1. **Extract** reads the files of a folder in the storage into tables, and the objects in them, such as samples.
-2. **Transform** maps what was extracted to the fields of a template: it plans the mapping, carries out the plan, and checks the result.
-3. **Export** builds the harmonised study's files and imports its study and samples into ODM.
+1. **Read** (`extract`) stores the blocks of each file of a folder in the storage, such as a table or a sheet, then draws the study's entity schema: its entities, the study, the samples, the entities between them and the measurements, and the id links between them.
+2. **Transform** (`transform`) writes, from the entity schema, a package of files for a template: `study.tsv`, `samples.tsv`, and, when the study needs them, libraries, preparations, and the measurements with their metadata.
+3. **Import** (`export`) imports the package's `study.tsv` and `samples.tsv` into ODM, exactly as Transform wrote them, as the study and its samples. It writes no file to the storage.
 
-Each time a phase runs, it makes an **attempt**, a step of the run named after its phase and number, such as `extract-1` or `transform-2`. When an extract or a transform attempt succeeds, you review what it produced on the run page, then do one of two things:
+Each time a stage runs, it makes an **attempt**, a step of the run named after its API step and number, such as `extract-1` or `transform-1`. When a Read or a Transform attempt succeeds, you review what it produced on the run page:
 
-- **Approve** it, with **Approve and transform** or **Approve and export**. This starts the next phase, built on that attempt: the transformation takes the extraction you approved, and the export the transformation you approved.
-- **Request changes** to it, with your comments. This runs the same phase again, as a new attempt that revises the one you reviewed and takes your comments into account.
+- **Read**: approve it, which starts Transform, or rerun it with your comments, as a new attempt. ODM keeps the comments with the attempt, but Read does not use them.
+- **Transform**: approve it, which opens the Import stage, where **Import into ODM** starts the import. Transform takes no comments.
 
-The run page shows where the review of each attempt stands:
+The attempt you can act on is the latest successful attempt of the stage the run is at. Once a later attempt of the same stage succeeds, the earlier ones are **superseded**: they are kept, with their reviews, but nothing more can be built on them. An attempt that fails supersedes nothing: the one before it is still the one you review.
 
-| Review | Meaning |
-| --- | --- |
-| Awaiting review | The attempt succeeded, and you have not acted on it yet. |
-| Approved | You asked for a later phase built on the attempt. |
-| Changes requested | You requested changes to the attempt. |
-| Superseded | A later attempt of the same phase has succeeded; see [Superseded attempts](#superseded-attempts). |
-
-An attempt is **Approved** or **Changes requested** as soon as you ask, whether or not the attempt you asked for then succeeds.
-
-A separate **Under review** badge marks the one attempt you can act on now: the latest successful attempt of the current phase that is not superseded. It shows beside the attempt's review, usually **Awaiting review**, or **Approved** when the phase built on it failed and you can approve the attempt again or request changes to it.
-
-If both happened, for example you approved an extraction, its transformation failed, and you then requested changes to the extraction, the latest one counts.
-
-### Superseded attempts
-
-Once an attempt of a phase succeeds, every earlier attempt of the same phase is **superseded**. A superseded attempt stays on the run page, with its review, but you can no longer approve it or request changes to it. So each phase always has one attempt you can act on: its latest successful one. An attempt that fails supersedes nothing: the one before it is still the one under review.
+The API records where the review of each attempt stands, `AWAITING`, `APPROVED` or `CHANGES_REQUESTED`: see [the step fields](../../odm-api/contribute/harmonise/harmonisation-api-reference.md#steps).
 
 ### No going back
 
-A run moves forward only. Once a transformation has succeeded, the run takes no more extractions, and once an export has succeeded, no more transformations, and no second export: ODM finishes the run after the export. To extract a study again, start a new run.
+A run moves forward only. Once a transformation has succeeded, the run takes no more Read attempts, and the run page offers no rerun of Transform: to get a different result, start a new run. A transformation that failed can be tried again. Once an import has succeeded, the run takes no more stages, and no second import: ODM finishes the run after the import.
 
-Transform needs an LLM provider that uses the OpenAI API. Extract works with any provider, but without the OpenAI API it decides how to read each file from the file's name only, and ignores the comments of a request for changes. See [Save your LLM credentials](save-your-llm-credentials.md#which-provider-to-choose).
+Read and Transform call the LLM through the OpenAI API. Read reads most file formats without it, but xlsx, docx and PDF files and the entity schema need it, and Transform needs the entity schema. So with a provider that does not use the OpenAI API, Read draws no entity schema, and the run cannot go on to Transform. See [Save your LLM credentials](save-your-llm-credentials.md#which-provider-to-choose).
 
 For the steps, see [How to harmonise a study](harmonise-a-study.md).
 
 ## A run works as you
 
-When you start a run, ODM creates an API token for you, named `Harmonise-<run number>`, and the run calls ODM with it. Whatever a run reads or writes in ODM, it does with your permissions, and whatever it creates is yours, as if you had done it yourself: the study and samples an export imports are yours. The token is listed among your API tokens on your Profile page while the run is open, and ODM deletes it once the run is over.
+When you start a run, ODM creates an API token for you, named `Harmonise-<run number>`, and the run calls ODM with it. Whatever a run reads or writes in ODM, it does with your permissions, and whatever it creates is yours, as if you had done it yourself: the study and samples an import brings into ODM are yours. The token is listed among your API tokens on your Profile page while the run is open, and ODM deletes it once the run is over.
 
 ## The LLM and your key
 
@@ -77,7 +62,7 @@ The run's own technical log is not shown in ODM: it goes to the logs of the clus
 ## Related
 
 - [Run lifecycle](run-lifecycle.md), the states a run goes through.
-- [How to harmonise a study](harmonise-a-study.md), the phases step by step.
+- [How to harmonise a study](harmonise-a-study.md), the stages step by step.
 - [Start and finish a run](start-and-finish-a-run.md), the steps to start a run and to finish it.
 - [Save your LLM credentials](save-your-llm-credentials.md), the credentials every run needs.
 - [About the Harmonisation API](../../odm-api/contribute/harmonise/about-the-harmonisation-api.md), the same operations through the API.
