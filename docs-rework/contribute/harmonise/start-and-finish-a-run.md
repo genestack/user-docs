@@ -11,18 +11,20 @@ This guide explains how to start a Harmonise run, how to finish it, and how to f
 
 - Membership of the **Curator** group.
 - LLM credentials that ODM can use, saved on your Profile page. See [Save your LLM credentials](save-your-llm-credentials.md).
+- The name of the S3 bucket that holds the study's files. ODM reads only the buckets your administrator has set it up for.
 
 ## Start a run
 
 1. Click the three-line menu at the top left of the Dashboard and select **Harmonise**. The page lists every run you started, by dataset folder: see [Find a run again](#find-a-run-again).
 2. Click **New run**. The **New run** dialog opens.
-3. In **Dataset folder**, enter the path of the folder that holds the study's files, within the run's bucket, for example `harmonisation-demo/GSE266358`.
-4. Click **Start run**. The new run's page opens.
-5. Wait while the run is `PENDING`: ODM is setting up its processing environment. Once the run is `READY`, it reads the folder by itself, as its first attempt, `extract-1`.
+3. In **Bucket**, enter the name of the bucket, for example `bio-test-data`.
+4. In **Dataset folder**, enter the path of the folder that holds the study's files, within the bucket, for example `harmonisation-demo/GSE266358`.
+5. Click **Start run**. The new run's page opens.
+6. Wait while the run is `PENDING`: ODM is setting up its processing environment. Once the run is `READY`, it reads the folder by itself, as its first attempt, `extract-1`.
 
-**Start run** stays disabled until you enter a folder. If **New run** is disabled, point at it to see why. Usually it is because you have no LLM credentials ODM can use: follow the link to your Profile page and save them.
+**Start run** stays disabled until you enter a bucket and a folder. If **New run** is disabled, point at it to see why. Usually it is because you have no LLM credentials ODM can use: follow the link to your Profile page and save them.
 
-If this first Read fails, the run page says why, and its **Extract** form returns with the folder filled in: correct it and click **Extract**.
+If this first Read fails, the run page says why, and its **Extract** form returns with the bucket and the folder filled in: correct them and click **Extract**.
 
 Between its start and its finish, the run takes a study through its stages, Read, Transform and Import: see [How to harmonise a study](harmonise-a-study.md).
 

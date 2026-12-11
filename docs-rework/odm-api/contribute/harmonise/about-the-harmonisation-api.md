@@ -37,7 +37,7 @@ You cannot start a run without LLM credentials that ODM can use: the start is re
 
 ## Runs are kept
 
-Runs are never deleted, and the API has no `DELETE` for them. A run that is over reads as it did: its status, times and steps, with what each step found or imported, and the review payloads of its `extract` and `transform` steps, with the entity schema page of each `extract` step. The list of runs returns every run you started, newest first, those that are over included.
+Runs are never deleted, and the API has no `DELETE` for them. A run that is over reads as it did: its status, times and steps, with what each step found or imported, and the review payloads of its `extract` and `transform` steps, with the entity schema page of each `extract` step. The files those steps stored, the input files of each extraction and the package of each transformation, stay in ODM's storage: ODM never deletes them, and they download at `/api/v1/harmonisation/runs/{id}/files/{fileId}`. The list of runs returns every run you started, newest first, those that are over included.
 
 A run's technical log is not part of the API. The run writes it to the logs of the cluster ODM runs on, where your administrator can read it.
 
