@@ -216,7 +216,7 @@ A `transformation` payload has `version` `2`. A transformation made before this 
 | `usage` | The LLM, its tokens and the time it took. |
 | `omitted` | What the summary left out to stay bounded. |
 
-The `export` step imports the `study.tsv` and `samples.tsv` of `files` exactly as the transformation wrote them, and writes no file to a bucket. The `transform` step's `storedFiles` holds the files of the package in full, to download: see [Stored files](#stored-files).
+The `export` step imports the `study.tsv` and `samples.tsv` of `files` exactly as the transformation wrote them. The `transform` step's `storedFiles` holds the files of the package in full, to download: see [Stored files](#stored-files).
 
 ### Entity schema page
 

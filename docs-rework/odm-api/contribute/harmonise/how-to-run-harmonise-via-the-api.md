@@ -164,7 +164,7 @@ A run takes a study through three stages, Read, Transform and Import, as the ste
 
     The request has no body. The step, `export-1`, imports the `study.tsv` and `samples.tsv` of the transformation's package into ODM as you, exactly as the transformation's review lists them, through the multipart imports `POST /api/v1/jobs/import/study/multipart` and `POST /api/v1/jobs/import/samples/multipart`, then links the samples to the study. ODM keeps the two files, as it keeps every file uploaded to an import (see [Multipart uploads reference](../import-data/multipart-uploads-reference.md#data-management)).
 
-    The other files of the package are not imported: download them from the transformation's `storedFiles`. The export writes no file to a bucket. An export of a package without `study.tsv` or `samples.tsv` fails before it imports anything. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
+    The other files of the package are not imported: download them from the transformation's `storedFiles`. An export of a package without `study.tsv` or `samples.tsv` fails before it imports anything. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
 
     A failed export can be asked for again. But one that failed part-way may have imported the study, and perhaps the samples, already: its `error` then names them, for example `Import into ODM failed: … (imported before it: study GSF…)`. Check for them in ODM, and delete them, before you export again, or the retry imports a second study.
 

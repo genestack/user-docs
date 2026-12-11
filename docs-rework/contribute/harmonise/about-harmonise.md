@@ -24,7 +24,7 @@ A run takes a study through three stages, in order. The API names them by their 
 
 1. **Read** (`extract`) stores the blocks of each file of a folder in the storage, such as a table or a sheet, then draws the study's entity schema: its entities, the study, the samples, the entities between them and the measurements, and the id links between them.
 2. **Transform** (`transform`) writes, from the entity schema, a package of files for a template: `study.tsv`, `samples.tsv`, and, when the study needs them, libraries, preparations, and the measurements with their metadata.
-3. **Import** (`export`) imports the package's `study.tsv` and `samples.tsv` into ODM, exactly as Transform wrote them, as the study and its samples. It writes no file to the storage.
+3. **Import** (`export`) imports the package's `study.tsv` and `samples.tsv` into ODM, exactly as Transform wrote them, as the study and its samples.
 
 Each time a stage runs, it makes an **attempt**, a step of the run named after its API step and number, such as `extract-1` or `transform-1`. When a Read or a Transform attempt succeeds, you review what it produced on the run page:
 
