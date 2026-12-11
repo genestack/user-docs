@@ -231,7 +231,7 @@ What a step's `storedFiles` lists, and what `GET /api/v1/harmonisation/runs/{id}
 | Field | Description |
 | --- | --- |
 | `path` | The file's path, `/`-separated. For an `extract` step, its key relative to the folder the step read, for example `raw/samples.csv`. For a `transform` step, its path within the package, for example `study.tsv`. |
-| `fileId` | The file's id in ODM's storage: the `{fileId}` to download it with. |
+| `fileId` | The file's number in the run: 1, 2, 3, … in the order the run's steps stored files, and the `{fileId}` to download it with. It is not the file's id in ODM's storage, which the API does not return. |
 | `size` | Size in bytes. |
 
 Which files a step stores:
@@ -241,7 +241,7 @@ Which files a step stores:
 
 A step adds files to `storedFiles` while it runs: read the list once the step has ended.
 
-A step that cannot store a file fails, and its `error` names the file and the storage's error, for example `Failed to store the input file raw/samples.csv in ODM's storage: …` or `Failed to store the Package file study.tsv in ODM's storage: …`. Its `storedFiles` lists the files it stored before.
+A step that cannot store a file fails, and its `error` names the file and the status the storage answered, for example `Failed to store the input file raw/samples.csv in ODM's storage: the storage service answered INTERNAL` or `Failed to store the Package file study.tsv in ODM's storage: the storage service answered INTERNAL`. Its `storedFiles` lists the files it stored before. The rest of the storage's answer can name the file's id in ODM's storage, so it is only in the run's technical log, where your administrator can read it.
 
 The download returns the file's bytes as `application/octet-stream`, an attachment named after the last segment of `path`. It takes the same access as `GET /api/v1/harmonisation/runs/{id}`, and answers `404 Not Found` when no step of the run stored a file with this `fileId`, or when ODM's storage no longer has the file.
 
