@@ -8,13 +8,15 @@ tab: contribute
 Harmonise prepares the raw files of a study for ODM with the help of a large language model (LLM). It reads the study's files from the S3 storage your ODM instance is set up with, and writes what it produces into ODM as you. You work with Harmonise in runs: you start a run, steer it, and finish it when you are done.
 
 !!! note "Harmonise is in development"
-    Harmonise is an early version and will change. It does not yet import expression data, and it offers one template, `public_studies`.
+    Harmonise is an early version and will change. It does not yet import expression data.
 
 ## Runs
 
 A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run waits for your instructions. It takes them one at a time, in the order you give them: an instruction you give while another is in progress waits for its turn. Each instruction is a step of the run, and the run page lists them with their results.
 
 A run stays open until it is finished: ODM finishes it once its import succeeded, and you finish it with **Cancel run**. A step, once started, runs to its end, and finishing a run waits for it. The Harmonise page lists a run finished without an import as **Cancelled**; see [Find a run again](start-and-finish-a-run.md#find-a-run-again). For the states a run goes through, see [Run lifecycle](run-lifecycle.md).
+
+Each run harmonises the study to one ODM metadata template, which you choose when you start the run: see [Start a run](start-and-finish-a-run.md#start-a-run). The run reads the template from ODM as it starts and keeps that copy to its end, so a change to the template in ODM applies to the runs started after.
 
 Runs are numbered 1, 2, 3, … in the order they start, across your ODM instance, and named by their number, for example *Run 42*. A run is yours: only the Curator who started it sees it and steers it.
 
@@ -23,7 +25,7 @@ Runs are numbered 1, 2, 3, … in the order they start, across your ODM instance
 A run takes a study through three stages, in order. The API names them by their steps, `extract`, `transform` and `export`:
 
 1. **Read** (`extract`) stores the blocks of each file of a folder in the storage, such as a table or a sheet, then draws the study's entity schema: its entities, the study, the samples, the entities between them and the measurements, and the id links between them.
-2. **Transform** (`transform`) writes, from the entity schema, a package of files for a template: `study.tsv`, `samples.tsv`, and, when the study needs them, libraries, preparations, and the measurements with their metadata.
+2. **Transform** (`transform`) writes, from the entity schema, a package of files for the run's template: `study.tsv`, `samples.tsv`, and, when the study needs them, libraries, preparations, and the measurements with their metadata.
 3. **Import** (`export`) imports the package's `study.tsv` and `samples.tsv` into ODM, exactly as Transform wrote them, as the study and its samples.
 
 Each time a stage runs, it makes an **attempt**, a step of the run named after its API step and number, such as `extract-1` or `transform-1`. When a Read or a Transform attempt succeeds, you review what it produced on the run page:

@@ -14,7 +14,7 @@ Times are ISO 8601, in UTC.
 | Method and path | Who | Does | Returns |
 | --- | --- | --- | --- |
 | `GET /api/v1/harmonisation/runs` | Curators | Lists the runs you started, newest first, those that are over included | `200`, runs without the files their steps found |
-| `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder its body names, with your LLM credentials | `201`, the run |
+| `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder and the template its body names, with your LLM credentials | `201`, the run |
 | `GET /api/v1/harmonisation/runs/{id}` | Curators | Reads a run you started | `200`, the run |
 | `POST /api/v1/harmonisation/runs/{id}/steps` | Curators | Queues a `list-files` step | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/upload` | Curators | Queues an `upload-to-odm` step | `201`, the step |
@@ -40,7 +40,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 
 | Status | When |
 | --- | --- |
-| `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; a first extraction without `path`, or with a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
+| `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, with a bucket that is not a valid S3 bucket name, with a blank `templateId` or one that names no template you can read, or without `templateId` when the organisation has no default template; a first extraction without `path`, or with a blank one; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
@@ -60,6 +60,8 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `exitCode` | Exit code of the run's process; `0` after a clean finish. Absent if it never ran. |
 | `reason` | Why the run waits, failed or ended as it did, for example `ErrImagePull` or `Finished before its Pod was ready`. |
 | `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. A `list-files` step or a first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. `bucket` is absent on runs started before runs named a bucket. |
+| `templateId` | The accession of the ODM metadata template the run harmonises to: the one the start named, or the organisation's default when it named none. Every `transform` step of the run writes the package for it. Absent on runs started before runs had a template. |
+| `templateName` | The template's name when the run started. Absent on runs started before runs had a template. |
 | `connected` | Whether the run's processing environment is connected to ODM now; `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
 | `study` | The study the run harmonises, its `title` and its `tags`, as ODM read them from a review payload when it arrived. Absent until an `extract` step has sent an entity schema with a `title`, and on runs read before this version. |
@@ -104,7 +106,6 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 | `storedFiles` | The files an `extract` or a `transform` step stored in ODM, each with its `path`, `fileId` and `size`: see [Stored files](#stored-files). Empty until the step has stored any; absent for other steps and in run lists. |
 | `keys` | The files an `upload-to-odm` step uploads. |
 | `upload` | What an `upload-to-odm` or an `export` step imported into ODM: `studyAccession`, `sampleGroupAccession` and `expressionGroupAccessions`, empty for an export. |
-| `templateId` | The template a `transform` step harmonises to. |
 | `basedOn` | The attempt a `transform` or an `export` step is built on: the one approved, for example `extract-2`. |
 | `revises` | The attempt of the same phase an `extract` or a `transform` step revises; absent for the first attempt of a phase. |
 | `feedback` | The comments a revising step carries: `attemptStepId` and `comments`. Absent in run lists. |
@@ -118,6 +119,9 @@ What `POST /api/v1/harmonisation/runs` takes:
 | --- | --- |
 | `bucket` | Required. The bucket of the folder. Blank, or not a valid S3 bucket name, is refused with `400 Bad Request`. |
 | `path` | Required. The folder of the study's files in the bucket. Blank (`""` or `/`) is refused with `400 Bad Request`. |
+| `templateId` | Optional. The accession of the template the run harmonises to, one of those `GET /api/v1/templates` lists: see [How to read templates through the REST API](../templates/read-templates.md). The organisation's default template when absent. Blank, a template that does not exist or you cannot read, or no `templateId` when the organisation has no default template, is refused with `400 Bad Request`, and no run is created. |
+
+The run reads its template from ODM once, as it starts, and keeps that copy to its end: a change to the template in ODM applies to the runs started after. A run that cannot read it is `FAILED` before it is ready.
 
 The body of `POST /api/v1/harmonisation/runs/{id}/steps` is optional: `bucket`, the run's `bucket` when absent, and `path`, a folder in the bucket, the whole bucket when absent.
 
@@ -128,11 +132,11 @@ The body of `POST /api/v1/harmonisation/runs/{id}/steps` is optional: `bucket`, 
 | Where the run is | Approve | Rerun with `feedback` |
 | --- | --- | --- |
 | No successful extraction: ODM queues `extract-1` itself once the run is `READY` | `POST .../extract` with `path`, only if `extract-1` failed | — |
-| An extraction succeeded, no transformation yet | `POST .../transform` with `templateId` | `POST .../extract` with `feedback` on the latest extraction |
+| An extraction succeeded, no transformation yet | `POST .../transform`, its body `{}` | `POST .../extract` with `feedback` on the latest extraction |
 | A transformation succeeded, no export yet | `POST .../export` | `POST .../transform` with `feedback` on the latest transformation: the UI does not offer it |
 | An export succeeded | No more phases: ODM finishes the run itself | — |
 
-Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. `list-files`, `upload-to-odm` and `check-llm` keep their own rules. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction and template.
+Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. `list-files`, `upload-to-odm` and `check-llm` keep their own rules. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction. Every transformation is to the run's template.
 
 ### Feedback
 
@@ -141,7 +145,7 @@ Anything else is refused with `409 Conflict`. A failed export does not count: an
 | `attemptStepId` | Required. The attempt reviewed: the latest successful step of the same phase. |
 | `comments` | Required. 1 to 100 comments, each with a `comment`, 1 to 4000 characters, and an optional `context`, at most 500 characters, such as `file:raw/samples.csv` or `entity_schema`. |
 
-ODM keeps the feedback with the step, and the run does not use it: an `extract` step with `feedback` reads the folder and draws the entity schema again, and a `transform` step with `feedback` runs Transform again on the same extraction and template, both without the comments.
+ODM keeps the feedback with the step, and the run does not use it: an `extract` step with `feedback` reads the folder and draws the entity schema again, and a `transform` step with `feedback` runs Transform again on the same extraction, both without the comments.
 
 ### Step statuses
 
@@ -206,7 +210,7 @@ A `transformation` payload has `version` `2`. A transformation made before this 
 | Field | Description |
 | --- | --- |
 | `version` | `2`. |
-| `template_id` | The template the package is for, for example `public_studies`. |
+| `template_id` | The template the package is for. |
 | `files` | Every file of the package, `study.tsv` and `samples.tsv` first: its `name`, its `entity`, `study`, `samples`, `libraries`, `preparations`, `data`, `metadata` or `other`, `imported`, `true` for the files the `export` step imports into ODM and `false` for those it does not import, its `size` in bytes, `row_count` and `column_count`, and a preview: the first 200 `columns` and the first 50 `rows`, each cell cut to 200 characters. |
 | `errors` | Each part of Transform that failed, its `path`, `study`, `samples` or `measurements`, and its `message`. The other parts still wrote their files. |
 | `dropped` | Each column of the source data the package leaves out: its `block`, its `column` and the `reason`. |

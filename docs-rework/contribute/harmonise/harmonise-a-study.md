@@ -34,7 +34,7 @@ Under the cards, the **Review** panel lists the **Findings** of the stage the ru
 
 ## Read the files
 
-When you start a run with **New run**, you name the study's bucket and folder, and the run reads the folder by itself once it is `READY`. See [Start a run](start-and-finish-a-run.md#start-a-run).
+When you start a run with **New run**, you name the study's bucket and folder and choose its template, and the run reads the folder by itself once it is `READY`. See [Start a run](start-and-finish-a-run.md#start-a-run).
 
 Read stores the blocks of every file, then draws the study's entity schema from them.
 
@@ -62,7 +62,7 @@ Read's **Findings** are:
 
 Check the files in **Source data** and the entities and their links in **Entity schema**, then do one of the following:
 
-- **What Read found is right.** Click **Approve as it is** on the **Read** card. This starts Transform, to the template `public_studies`; see [Transform](#transform). After that, Read can no longer be rerun. **Approve as it is** is disabled while Read has no entity schema, as Transform needs one.
+- **What Read found is right.** Click **Approve as it is** on the **Read** card. This starts Transform, to the run's template; see [Transform](#transform). After that, Read can no longer be rerun. **Approve as it is** is disabled while Read has no entity schema, as Transform needs one.
 - **Something is wrong.** Write a comment on a finding, or click **Comment** on a file or a block in **Source data**. **My comments** lists your comments. Then click **Rerun with N changes**, which replaces **Approve as it is** once you have a comment. The run reads the same folder again, as a new attempt, `extract-2`.
 
 !!! note
@@ -70,7 +70,7 @@ Check the files in **Source data** and the entities and their links in **Entity 
 
 ## Transform
 
-Transform writes the package for the template from the entity schema, in three parts: the study, the samples and the measurements. A part that fails is reported, and the others still write their files. The package has these files:
+Transform writes the package for the run's template from the entity schema, in three parts: the study, the samples and the measurements. A part that fails is reported, and the others still write their files. The package has these files:
 
 | File | What it holds |
 | --- | --- |
