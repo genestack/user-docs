@@ -121,7 +121,7 @@ What `POST /api/v1/harmonisation/runs` takes:
 | `path` | Required. The folder of the study's files in the bucket. Blank (`""` or `/`) is refused with `400 Bad Request`. |
 | `templateId` | Optional. The accession of the template the run harmonises to, one of those `GET /api/v1/templates` lists: see [How to read templates through the REST API](../templates/read-templates.md). The organisation's default template when absent. Blank, a template that does not exist or you cannot read, or no `templateId` when the organisation has no default template, is refused with `400 Bad Request`, and no run is created. |
 
-The run reads its template from ODM once, as it starts, and keeps that copy to its end: a change to the template in ODM applies to the runs started after. A run that cannot read it is `FAILED` before it is ready.
+The run reads its template from ODM once, as it starts, and keeps that copy to its end: a change to the template in ODM applies to the runs started after. A run that cannot read it is `FAILED` before it is ready, with `exitCode` `3` and a `reason` that gives the cause, for example `Cannot read template GSF000123 from ODM: HTTP 404: ...`.
 
 The body of `POST /api/v1/harmonisation/runs/{id}/steps` is optional: `bucket`, the run's `bucket` when absent, and `path`, a folder in the bucket, the whole bucket when absent.
 

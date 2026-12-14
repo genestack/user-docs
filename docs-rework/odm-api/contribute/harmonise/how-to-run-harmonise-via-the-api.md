@@ -60,7 +60,7 @@ Record the `id`: every other call about the run takes it. A start without a body
 GET /api/v1/harmonisation/runs/{id}
 ```
 
-Poll the run until its `status` is `READY`. As it starts, the run reads its template from ODM, and keeps that copy to its end. A run that cannot read it is `FAILED` before it is ready. ODM then queues the first extraction, `extract-1`, of the run's `bucket` and `path` by itself. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 6), and let your administrator know.
+Poll the run until its `status` is `READY`. As it starts, the run reads its template from ODM, and keeps that copy to its end. A run that cannot read it is `FAILED` before it is ready, with `exitCode` `3` and a `reason` that gives the cause, for example `Cannot read template GSF000123 from ODM: HTTP 404: ...`. ODM then queues the first extraction, `extract-1`, of the run's `bucket` and `path` by itself. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 6), and let your administrator know.
 
 ## Step 4: Ask the run for steps
 
