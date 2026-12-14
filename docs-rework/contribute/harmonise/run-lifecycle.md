@@ -76,6 +76,7 @@ A run you finish while it is still `PENDING` shuts down as soon as it is ready. 
 A run is `FAILED` when it ends before it can shut down cleanly:
 
 - its processing environment stopped unexpectedly;
+- it could not read its template from ODM as it started, for example because the template was deleted after you started the run. The run fails before it is ready, and its status says why, for example `Cannot read template GSF000123 from ODM: HTTP 404: ...`;
 - it reached its time limit;
 - its shutdown failed;
 - ODM was restarted while the run was open. The reason is then `applications restarted while the run was open`.

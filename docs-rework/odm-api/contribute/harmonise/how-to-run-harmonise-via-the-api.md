@@ -29,10 +29,10 @@ A run can start only if the response's `status` is `USABLE`. A `404 Not Found` r
 POST /api/v1/harmonisation/runs
 ```
 
-The body names the folder the run works on: its `bucket`, and its `path` in the bucket. Both are required:
+The body names the folder the run works on: its `bucket`, and its `path` in the bucket. Both are required. It can also name the template the run harmonises to, as `templateId`, the accession of one of the templates `GET /api/v1/templates` lists: see [List the templates](../templates/read-templates.md#list-the-templates). Without `templateId`, the run takes the organisation's default template.
 
 ```json
-{"bucket": "bio-test-data", "path": "harmonisation-demo/study-1"}
+{"bucket": "bio-test-data", "path": "harmonisation-demo/study-1", "templateId": "GSF000123"}
 ```
 
 The response, `201 Created`, is the new run:
@@ -45,12 +45,14 @@ The response, `201 Created`, is the new run:
   "createdAt": "2026-10-24T17:19:08Z",
   "bucket": "bio-test-data",
   "path": "harmonisation-demo/study-1",
+  "templateId": "GSF000123",
+  "templateName": "Public studies template",
   "connected": false,
   "steps": []
 }
 ```
 
-Record the `id`: every other call about the run takes it. A start without a body, without `bucket` or `path`, with a blank `bucket` or `path` (`""` or `/`), or with a bucket that is not a valid S3 bucket name, is refused with `400 Bad Request`. If you have no usable credentials, it is refused with `409 Conflict`. In both cases no run is created.
+Record the `id`: every other call about the run takes it. A start without a body, without `bucket` or `path`, with a blank `bucket` or `path` (`""` or `/`), with a bucket that is not a valid S3 bucket name, with a blank `templateId` or one that names no template you can read, or without `templateId` when the organisation has no default template, is refused with `400 Bad Request`. If you have no usable credentials, it is refused with `409 Conflict`. In both cases no run is created.
 
 ## Step 3: Wait until the run is ready
 
@@ -58,7 +60,7 @@ Record the `id`: every other call about the run takes it. A start without a body
 GET /api/v1/harmonisation/runs/{id}
 ```
 
-Poll the run until its `status` is `READY`. ODM then queues the first extraction, `extract-1`, of the run's `bucket` and `path` by itself. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 6), and let your administrator know.
+Poll the run until its `status` is `READY`. As it starts, the run reads its template from ODM, and keeps that copy to its end. A run that cannot read it is `FAILED` before it is ready, with `exitCode` `3` and a `reason` that gives the cause, for example `Cannot read template GSF000123 from ODM: HTTP 404: ...`. ODM then queues the first extraction, `extract-1`, of the run's `bucket` and `path` by itself. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 6), and let your administrator know.
 
 ## Step 4: Ask the run for steps
 
@@ -140,21 +142,23 @@ A run takes a study through three stages, Read, Transform and Import, as the ste
 
     A comment's `context` is free text, such as `file:raw/samples.csv` or `entity_schema`, or empty for the whole attempt. ODM keeps the comments with the step, and the run does not use them: it reads the folder and draws the entity schema again. Once `extract-2` has succeeded, `extract-1` is `superseded`, with `review` `CHANGES_REQUESTED`.
 
-4. To approve the extraction, transform it, naming the template:
+4. To approve the extraction, transform it to the run's template:
 
     ```text
     POST /api/v1/harmonisation/runs/{id}/transform
     ```
 
+    The body is an empty object:
+
     ```json
-    {"templateId": "public_studies"}
+    {}
     ```
 
     The step, `transform-1`, has `basedOn` set to the latest successful extract step, which becomes `APPROVED`. Once it has `SUCCEEDED`, read its review (`reviewKind` `transformation`) as in item 2. Its payload has `version` `2` and lists every file of the package in `files`, `study.tsv` and `samples.tsv` first, each with `imported`, a preview of its first rows, and its row and column counts; `errors` lists the parts of Transform that failed, and `dropped` the source columns the package leaves out. Once the step has sent its review payload, the run's `study` names the study the package makes, its `title` and `tags`, in place of the extraction's: see [Run](harmonisation-api-reference.md#run).
 
     The step's `storedFiles` lists every file of the package, to download as in item 2.
 
-    If `transform-1` `FAILED`, transform again with the same `templateId`. Once a transformation has succeeded, a `transform` request with `feedback` naming it is accepted, and runs Transform again on the same extraction and template, without the comments: the run does not use them. The UI does not offer this.
+    If `transform-1` `FAILED`, transform again. Once a transformation has succeeded, a `transform` request with `feedback` naming it is accepted, and runs Transform again on the same extraction, without the comments: the run does not use them. The UI does not offer this.
 
 5. To approve the transformation, export it:
 

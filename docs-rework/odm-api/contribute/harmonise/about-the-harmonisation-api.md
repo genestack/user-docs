@@ -35,6 +35,12 @@ When you start a run, ODM creates an API token for you, named `Harmonise-<run id
 
 You cannot start a run without LLM credentials that ODM can use: the start is refused with `409 Conflict`, and nothing is created. A run takes your credentials as they are when it starts and keeps them to its end, so credentials you save, change or delete later apply to the next run, not to the runs already open. ODM never returns your key: credentials are read back without it.
 
+## A run has one template
+
+A run harmonises a study to one ODM metadata template, the template its `transform` steps write the package for. The start names it as `templateId`, the accession of one of the templates `GET /api/v1/templates` lists: see [How to read templates through the REST API](../templates/read-templates.md). Without `templateId`, the run takes the organisation's default template. A `templateId` that names no template you can read, or none when the organisation has no default template, is refused with `400 Bad Request`, and no run is created.
+
+The run reads its template from ODM once, as it starts, with your permissions, and keeps that copy to its end. A change to the template in ODM applies to the runs started after, not to the runs already open. A run that cannot read its template as it starts is `FAILED` before it is ready.
+
 ## Runs are kept
 
 Runs are never deleted, and the API has no `DELETE` for them. A run that is over reads as it did: its status, times and steps, with what each step found or imported, and the review payloads of its `extract` and `transform` steps, with the entity schema page of each `extract` step. The files those steps stored, the input files of each extraction and the package of each transformation, stay in ODM's storage: ODM never deletes them, and they download at `/api/v1/harmonisation/runs/{id}/files/{fileId}`. The list of runs returns every run you started, newest first, those that are over included.
