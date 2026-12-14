@@ -42,14 +42,14 @@ ODM finishes a run itself once its import has succeeded. Finish any other run on
 
 The Harmonise page lists every run you started, those that are over included. Runs are never deleted: click any row to open the run's page, with its steps and their results as they were, and the latest attempt of each stage with its review.
 
-The list groups runs by dataset folder, the folder that the run's latest extraction named. Each group shows the folder's name, its location, such as `s3://<bucket>/harmonisation-demo/GSE266358`, and how many runs it has. The group with the newest run comes first, and runs are newest first within a group. Runs that have not named a folder yet are in the last group, **No folder named yet**. A group shows its 6 newest runs: click **Show N more runs** for the others, and **Show fewer runs** to hide them again.
+The list groups runs by dataset folder, the bucket and folder you named when you started the run. Each group shows the folder's name, its location, such as `s3://<bucket>/harmonisation-demo/GSE266358`, and how many runs it has. The group with the newest run comes first, and runs are newest first within a group. A group shows its 6 newest runs: click **Show N more runs** for the others, and **Show fewer runs** to hide them again.
 
 Each run shows the following:
 
 | Column | What it shows |
 | --- | --- |
 | Run ID | The run's number, for example *Run 42*. |
-| Study Description | The study the run harmonises, its title and its tags, the same as the bar on the run page: from Read, then from Transform once it has a result. A dash before Read names a study, and for runs read before this version. |
+| Study Description | The study the run harmonises, its title and its tags, the same as the bar on the run page: from Read, then from Transform once it has a result. A dash before Read names a study. |
 | Stage | Three segments, one per stage: **Read**, **Transformed** and **Imported**. A label says where the run is: *Now: …* while it works, *Waiting at: …* while it waits for you, *Stopped at: …* once it ended without an import, and *Imported* once it imported a study. |
 | Status | Where the run stands, in five statuses: see the table below. Point at a status to see why the run has it. |
 | Decisions | *1 decision required* while the run waits for you, *All clear* otherwise, and a dash for a run that is **Failed** or **Cancelled**. |
