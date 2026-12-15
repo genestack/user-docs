@@ -44,7 +44,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
-| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; an upload before any listing found files; a phase the run cannot take now (see [Phases](#phases)); adding a provider whose id is in use. |
+| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; an upload before any listing found files, or of a listing whose keys come to more than one step carries to the run's processing environment, 4 MiB; a phase the run cannot take now (see [Phases](#phases)); adding a provider whose id is in use. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached. A file download answers it only when the database or ODM's storage cannot be reached. Retry later. |
 
 ## Run
@@ -59,10 +59,10 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `finishedAt` | When the run ended; set once it is `FINISHED` or `FAILED`. |
 | `exitCode` | Exit code of the run's process; `0` after a clean finish. Absent if it never ran. |
 | `reason` | Why the run waits, failed or ended as it did, for example `ErrImagePull` or `Finished before its Pod was ready`. |
-| `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. A `list-files` step or a first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. `bucket` is absent on runs started before runs named a bucket. |
+| `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. A `list-files` step or a first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. |
 | `connected` | Whether the run's processing environment is connected to ODM now; `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
-| `study` | The study the run harmonises, its `title` and its `tags`, as ODM read them from a review payload when it arrived. Absent until an `extract` step has sent an entity schema with a `title`, and on runs read before this version. |
+| `study` | The study the run harmonises, its `title` and its `tags`, as ODM read them from a review payload when it arrived. Absent until an `extract` step has sent an entity schema with a `title`. |
 
 ODM sets `study` from two sources:
 
@@ -185,7 +185,7 @@ An `extraction` payload has the following fields:
 | `failed` | The files that could not be read, by path. |
 | `usage` | The tokens the LLM used. |
 | `omitted` | What the summary left out to stay bounded. |
-| `entity_schema` | The entity schema Read drew; `null` for an extraction made before Read drew one. See below. |
+| `entity_schema` | The entity schema Read drew. See below. |
 
 `entity_schema` has the following fields:
 
@@ -201,7 +201,7 @@ An `extraction` payload has the following fields:
 | `html` | The [entity schema page](#entity-schema-page); empty when `error` is set. |
 | `usage` | The LLM, its tokens and the time it took. |
 
-A `transformation` payload has `version` `2`. A transformation made before this version has no `version`, and another format. A version 2 payload has the following fields:
+A `transformation` payload has the following fields:
 
 | Field | Description |
 | --- | --- |

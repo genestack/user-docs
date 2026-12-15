@@ -84,7 +84,7 @@ A failed run keeps its record, with the steps it took and their results. Steps i
 
 ## Time limit
 
-A run is bounded in time, from when its processing environment starts: one hour, unless your administrator set another limit. The limit covers the whole run, including a step that never ends: a run still open when it is reached is `FAILED`. Cancel a run you are done with before its import.
+A run is bounded in time, from when its processing environment starts: 7 days, unless your administrator set another limit. The limit covers the whole run, including a step that never ends: a run still open when it is reached is `FAILED`. Cancel a run you are done with before its import.
 
 ## Related
 

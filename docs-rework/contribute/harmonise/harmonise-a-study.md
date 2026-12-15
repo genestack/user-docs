@@ -123,10 +123,6 @@ ODM finishes the run itself once the import has succeeded. To end a run earlier,
 
 The run page shows the latest attempt of each stage. A rerun of Read is a new attempt: once it succeeds, it replaces the attempt before it, which ODM marks as superseded. An attempt that fails changes nothing: the attempt before it is still the one you review.
 
-## Runs from before this version
-
-A run whose Transform ran on the earlier version of Harmonise shows the note *Transformed on the earlier pipeline. Its plan, questions and package are not shown.* in place of Transform's review, and nothing else of that transformation. **Harmonised data** stays disabled. Its **Import result** shows the study it imported, without the package.
-
 ## Related
 
 - [About Harmonise](about-harmonise.md#stages-attempts-and-review), what stages, attempts and reviews are.
