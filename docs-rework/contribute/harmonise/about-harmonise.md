@@ -45,13 +45,13 @@ For the steps, see [How to harmonise a study](harmonise-a-study.md).
 
 ## A run works as you
 
-When you start a run, ODM creates an API token for you, named `Harmonise-<run number>`, and the run calls ODM with it. Whatever a run reads or writes in ODM, it does with your permissions, and whatever it creates is yours, as if you had done it yourself: the study and samples an import brings into ODM are yours. The token is listed among your API tokens on your Profile page while the run is open, and ODM deletes it once the run is over.
+When a run starts a step that brings data into ODM, such as an import, ODM creates an API token for you, named `Harmonise-<run number>-<step id>-` and 8 random hexadecimal digits, and the step calls ODM with it. Whatever a run reads or writes in ODM, it does with your permissions, and whatever it creates is yours, as if you had done it yourself: the study and samples an import brings into ODM are yours. Each such step gets a token of its own. The tokens are listed among your API tokens on your Profile page while the run is open, and ODM deletes them once the run is over.
 
 ## The LLM and your key
 
 A run calls an LLM with your own API key, for a provider and a model you choose on your Profile page. The calls go from the run straight to the provider, so the provider bills them to your account with it. Which providers and models you can choose from is up to a user with the **Harmonisation Administrator** role; see [Manage LLM providers](../../admin/manage-users/manage-llm-providers.md).
 
-You cannot start a run until you have saved credentials that ODM can use. A run takes your credentials as they are when it starts and keeps them to its end: credentials you save later apply to your next run. ODM never shows your key again once it is saved. See [Save your LLM credentials](save-your-llm-credentials.md).
+You cannot start a run until you have saved credentials that ODM can use. Each step of a run that calls the LLM takes your credentials as they are when it starts: credentials you save later apply to the next such step, in the runs already open too. ODM never shows your key again once it is saved. See [Save your LLM credentials](save-your-llm-credentials.md).
 
 ## Runs are kept
 

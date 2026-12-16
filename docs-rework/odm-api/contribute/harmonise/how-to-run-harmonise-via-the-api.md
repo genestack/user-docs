@@ -85,7 +85,7 @@ Poll the run (`GET /api/v1/harmonisation/runs/{id}`) to follow its steps: its `s
 
 ## Step 5: Take a study through the stages
 
-A run takes a study through three stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`: see [Stages, attempts and review](../../../contribute/harmonise/about-harmonise.md#stages-attempts-and-review). A stage is accepted only when the run is `READY` with no step queued or running; otherwise it is refused with `409 Conflict`. Poll the run until it is `READY` before each request. Use LLM credentials for a provider whose `api` is `OPENAI`: with another provider, `extract` fails on xlsx, docx and PDF files and draws no entity schema, and `transform` fails.
+A run takes a study through three stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`: see [Stages, attempts and review](../../../contribute/harmonise/about-harmonise.md#stages-attempts-and-review). A stage is accepted only when the run is `READY` with no step queued or running, and starts at once; otherwise it is refused with `409 Conflict`. So is a stage that another request got ahead of, with `took another step meanwhile`: ask again. Poll the run until it is `READY` before each request. Use LLM credentials for a provider whose `api` is `OPENAI`: with another provider, `extract` fails on xlsx, docx and PDF files and draws no entity schema, and `transform` fails.
 
 1. Wait for the first extraction. ODM queues `extract-1` when the run is `READY`, so you send no request. Once it has `SUCCEEDED`, the step carries `reviewKind` `extraction` and `review` `AWAITING`. If it `FAILED`, extract again with a `path`, and a `bucket` if it is not the run's:
 
@@ -176,7 +176,7 @@ Once a transform step has succeeded, the run takes no more extract steps, and on
 POST /api/v1/harmonisation/runs/{id}/finish
 ```
 
-The response, `200 OK`, is the run, now `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down. A run whose export succeeded needs no call: ODM finishes it. Finish any other run you are done with, and poll it until its `status` is `FINISHED`, with `finishedAt` and `exitCode` set. A run that was still `PENDING` and never came up is `FINISHED` at once.
+The response, `200 OK`, is the run, now `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down. A run whose export succeeded needs no call: ODM finishes it. Finish any other run you are done with, and poll it until its `status` is `FINISHED`, with `finishedAt` and `exitCode` set. A run that was still `PENDING` is `FINISHED` at once.
 
 Finishing is the only call that ends a run, and the UI's **Cancel run** button makes it. Finishing a run again, or a run that is over, returns it unchanged.
 

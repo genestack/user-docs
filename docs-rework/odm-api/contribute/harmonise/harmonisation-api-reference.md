@@ -14,7 +14,7 @@ Times are ISO 8601, in UTC.
 | Method and path | Who | Does | Returns |
 | --- | --- | --- | --- |
 | `GET /api/v1/harmonisation/runs` | Curators | Lists the runs you started, newest first, those that are over included | `200`, runs without the files their steps found |
-| `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder its body names, with your LLM credentials | `201`, the run |
+| `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder its body names, if your LLM credentials are usable | `201`, the run |
 | `GET /api/v1/harmonisation/runs/{id}` | Curators | Reads a run you started | `200`, the run |
 | `POST /api/v1/harmonisation/runs/{id}/steps` | Curators | Queues a `list-files` step | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/upload` | Curators | Queues an `upload-to-odm` step | `201`, the step |
@@ -44,7 +44,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
-| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; an upload before any listing found files, or of a listing whose keys come to more than one step carries to the run's processing environment, 4 MiB; a phase the run cannot take now (see [Phases](#phases)); adding a provider whose id is in use. |
+| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; an upload before any listing found files, or of a listing whose keys come to more than one step carries to the run's processing environment, 4 MiB; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached. A file download answers it only when the database or ODM's storage cannot be reached. Retry later. |
 
 ## Run
@@ -56,11 +56,11 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `startedBy` | Email of the Curator who started the run, the only user who sees and steers it. |
 | `createdAt` | When the run started. |
 | `readyAt` | When the run first became ready to take steps. |
-| `finishedAt` | When the run ended; set once it is `FINISHED` or `FAILED`. |
-| `exitCode` | Exit code of the run's process; `0` after a clean finish. Absent if it never ran. |
+| `finishedAt` | When ODM ended the run; set once it is `FINISHED` or `FAILED`. |
+| `exitCode` | `0` once the run shut down cleanly; for a failed run, the exit code of its process, if it exited. Absent otherwise. |
 | `reason` | Why the run waits, failed or ended as it did, for example `ErrImagePull` or `Finished before its Pod was ready`. |
 | `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. A `list-files` step or a first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. |
-| `connected` | Whether the run's processing environment is connected to ODM now; `false` once the run is over. |
+| `connected` | Whether the run's processing environment is running now; `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
 | `study` | The study the run harmonises, its `title` and its `tags`, as ODM read them from a review payload when it arrived. Absent until an `extract` step has sent an entity schema with a `title`. |
 
@@ -79,10 +79,10 @@ ODM sets `study` from two sources:
 | --- | --- |
 | `PENDING` | The run has started, and its processing environment is being set up. Steps are refused. |
 | `READY` | The run waits for a step. |
-| `RUNNING` | The run is taking a step. |
+| `RUNNING` | The run is taking a step, or has one queued to start. |
 | `FINISHING` | The run was finished, and completes the step in progress before it shuts down. |
 | `FINISHED` | The run shut down after it was finished. Final. |
-| `FAILED` | The run's processing environment stopped, reached its time limit or failed to shut down, or ODM restarted while the run was open. Final. |
+| `FAILED` | The run's processing environment stopped or went, reached its time limit, failed to shut down, or reported what ODM does not accept. Final. |
 
 See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a run moves between them.
 
@@ -93,7 +93,7 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 
 | Field | Description |
 | --- | --- |
-| `id` | Unique within the run: `list-files-1`, `upload-to-odm-1`, `check-llm-1`, `extract-1`, `transform-1`, `export-1`, … and `shutdown`. |
+| `id` | Unique within the run: `list-files-1`, `upload-to-odm-1`, `check-llm-1`, `extract-1`, `transform-1`, `export-1`, … and `shutdown`. Each action numbers its steps on its own. `extract-1` is the extraction ODM queues itself, so yours are `extract-2` on. A number can be missing, for example that of an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile: the step is withdrawn, and its number is not used again. |
 | `action` | `list-files`, `upload-to-odm`, `check-llm`, `extract`, `transform`, `export` or `shutdown`. |
 | `status` | One of the [step statuses](#step-statuses). |
 | `startedAt`, `finishedAt` | When the step started and ended. |
@@ -160,10 +160,10 @@ ODM keeps the feedback with the step, and the run does not use it: an `extract` 
 | `LLM_KEY_REJECTED` | The provider refused the key. |
 | `LLM_MODEL_UNAVAILABLE` | The provider does not know the model, or the key may not use it. |
 | `LLM_UNREACHABLE` | No answer from the provider. |
-| `LLM_KEY_MISSING` | The run's Curator had no usable credentials when it started. |
+| `LLM_KEY_MISSING` | The run's Curator had no usable credentials when the step started. |
 | `LLM_API_UNSUPPORTED` | The step needs an API the provider does not speak: `transform` needs `OPENAI`. |
 
-A run keeps the credentials it started with: a key saved since applies to the next run.
+Each step that calls the LLM takes its Curator's credentials as they are when it starts: a key saved since applies to the next such step.
 
 ## Review
 
