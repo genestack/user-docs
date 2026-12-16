@@ -29,7 +29,7 @@ Every call needs an API token or an access token; see [Authentication and tokens
 
 ## A run works as you
 
-When ODM starts a step of your run that imports into ODM, `upload-to-odm` or `export`, it creates an API token for you, named `Harmonise-<run id>-<step id>-` and 8 random hexadecimal digits, and the step calls ODM with it: whatever it reads or writes in ODM, it does with your permissions. Each such step gets a token of its own. The tokens are listed among your tokens while the run is open, and ODM deletes them once the run is over.
+When ODM starts a step of your run that imports into ODM, `upload-to-odm` or `export`, it creates an API token for you, in your request for the step, named `Harmonise-<run id>-<step id>-` and 8 random hexadecimal digits, and the step calls ODM with it: whatever it reads or writes in ODM, it does with your permissions. Each such step gets a token of its own. The tokens are listed among your tokens while the run is open, and ODM deletes them once the run is over.
 
 ## Credentials are taken when each step starts
 

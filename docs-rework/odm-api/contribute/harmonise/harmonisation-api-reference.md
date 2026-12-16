@@ -17,7 +17,7 @@ Times are ISO 8601, in UTC.
 | `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder its body names, if your LLM credentials are usable | `201`, the run |
 | `GET /api/v1/harmonisation/runs/{id}` | Curators | Reads a run you started | `200`, the run |
 | `POST /api/v1/harmonisation/runs/{id}/steps` | Curators | Queues a `list-files` step | `201`, the step |
-| `POST /api/v1/harmonisation/runs/{id}/upload` | Curators | Queues an `upload-to-odm` step | `201`, the step |
+| `POST /api/v1/harmonisation/runs/{id}/upload` | Curators | Starts an `upload-to-odm` step | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/check-llm` | Curators | Queues a `check-llm` step | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/extract` | Curators | Starts an `extract` step, Read: the first extraction again after it failed, or a rerun of the latest one with comments | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/transform` | Curators | Starts a `transform` step: approves the latest extraction, or reruns the latest transformation with comments | `201`, the step |
@@ -44,7 +44,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
-| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; an upload before any listing found files, or of a listing whose keys come to more than one step carries to the run's processing environment, 4 MiB; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use. |
+| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; an upload while the run has a step queued or running, before any listing found files, or of a listing whose keys come to more than one step carries to the run's processing environment, 4 MiB; a phase the run cannot take now (see [Phases](#phases)); an `upload-to-odm`, `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached. A file download answers it only when the database or ODM's storage cannot be reached. Retry later. |
 
 ## Run
@@ -93,7 +93,7 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 
 | Field | Description |
 | --- | --- |
-| `id` | Unique within the run: `list-files-1`, `upload-to-odm-1`, `check-llm-1`, `extract-1`, `transform-1`, `export-1`, … and `shutdown`. Each action numbers its steps on its own. `extract-1` is the extraction ODM queues itself, so yours are `extract-2` on. A number can be missing, for example that of an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile: the step is withdrawn, and its number is not used again. |
+| `id` | Unique within the run: `list-files-1`, `upload-to-odm-1`, `check-llm-1`, `extract-1`, `transform-1`, `export-1`, … and `shutdown`. Each action numbers its steps on its own. `extract-1` is the extraction ODM queues itself, so yours are `extract-2` on. A number can be missing, for example that of a step ODM withdrew: an `upload-to-odm`, `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, or, about 30 seconds later, an `upload-to-odm` or `export` step whose request failed before the run started it. Its number is not used again. |
 | `action` | `list-files`, `upload-to-odm`, `check-llm`, `extract`, `transform`, `export` or `shutdown`. |
 | `status` | One of the [step statuses](#step-statuses). |
 | `startedAt`, `finishedAt` | When the step started and ended. |
@@ -132,7 +132,7 @@ The body of `POST /api/v1/harmonisation/runs/{id}/steps` is optional: `bucket`, 
 | A transformation succeeded, no export yet | `POST .../export` | `POST .../transform` with `feedback` on the latest transformation: the UI does not offer it |
 | An export succeeded | No more phases: ODM finishes the run itself | — |
 
-Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. `list-files`, `upload-to-odm` and `check-llm` keep their own rules. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction and template.
+Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. `upload-to-odm` is not a phase, but it too is accepted only when the run is `READY` with no step queued or running; `list-files` and `check-llm` are queued after the steps asked for before. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction and template.
 
 ### Feedback
 
