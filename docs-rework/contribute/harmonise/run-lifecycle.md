@@ -15,7 +15,7 @@ For what a run is, see [About Harmonise](about-harmonise.md).
 | --- | --- |
 | `PENDING` | The run has started, and its processing environment is being set up. It cannot take steps yet. |
 | `READY` | The run is waiting for your next step. |
-| `RUNNING` | The run is taking a step, or has one queued to start. Steps you ask for meanwhile wait for their turn, except stages and uploads to ODM, which are refused. |
+| `RUNNING` | The run is taking a step, or has one queued to start. Steps you ask for meanwhile wait for their turn. |
 | `FINISHING` | The run was finished, by you or by ODM after its import. It completes the step in progress, then shuts down. |
 | `FINISHED` | The run shut down after it was finished. Final. |
 | `FAILED` | The run ended before it could shut down cleanly. Final. |

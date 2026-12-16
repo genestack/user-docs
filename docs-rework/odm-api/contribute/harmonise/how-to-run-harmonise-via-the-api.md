@@ -65,7 +65,7 @@ Poll the run until its `status` is `READY`. ODM then queues the first extraction
 A `READY` or `RUNNING` run takes steps. Each request queues one step after those asked for before and returns it, `201 Created`; the run takes them one at a time. A run that cannot take a step, because it is not ready yet or is already finishing or over, refuses it with `409 Conflict`.
 
 !!! note
-    The stages of a run (Step 5) and `upload-to-odm` are not queued like this: each is accepted only when the run is `READY` with no step queued or running, and starts at once. See [Step 5](#step-5-take-a-study-through-the-stages). For every step a run can take, see the [Harmonisation API reference](harmonisation-api-reference.md#steps).
+    The stages of a run (Step 5) and `upload-to-odm` are not queued like this: see [Step 5](#step-5-take-a-study-through-the-stages) and the [Harmonisation API reference](harmonisation-api-reference.md#steps).
 
 For example, to have the run check your LLM key with the provider:
 

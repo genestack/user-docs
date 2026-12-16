@@ -45,7 +45,7 @@ For the steps, see [How to harmonise a study](harmonise-a-study.md).
 
 ## A run works as you
 
-When you ask a run for a step that brings data into ODM, such as an import, ODM creates an API token for you as it starts the step, named `Harmonise-<run number>-<step id>-` and 8 random hexadecimal digits, and the step calls ODM with it. Whatever a run reads or writes in ODM, it does with your permissions, and whatever it creates is yours, as if you had done it yourself: the study and samples an import brings into ODM are yours. Each such step gets a token of its own. The tokens are listed among your API tokens on your Profile page while the run is open, and ODM deletes them once the run is over.
+When a run starts a step that brings data into ODM, such as an import, ODM creates an API token for you, named `Harmonise-<run number>-<step id>-` and 8 random hexadecimal digits, and the step calls ODM with it. Whatever a run reads or writes in ODM, it does with your permissions, and whatever it creates is yours, as if you had done it yourself: the study and samples an import brings into ODM are yours. Each such step gets a token of its own. The tokens are listed among your API tokens on your Profile page while the run is open, and ODM deletes them once the run is over.
 
 ## The LLM and your key
 

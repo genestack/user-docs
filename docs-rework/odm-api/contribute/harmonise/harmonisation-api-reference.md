@@ -132,7 +132,7 @@ The body of `POST /api/v1/harmonisation/runs/{id}/steps` is optional: `bucket`, 
 | A transformation succeeded, no export yet | `POST .../export` | `POST .../transform` with `feedback` on the latest transformation: the UI does not offer it |
 | An export succeeded | No more phases: ODM finishes the run itself | — |
 
-Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. `upload-to-odm` is not a phase, but it too is accepted only when the run is `READY` with no step queued or running; `list-files` and `check-llm` are queued after the steps asked for before. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction and template.
+Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. `list-files`, `upload-to-odm` and `check-llm` keep their own rules. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction and template.
 
 ### Feedback
 
