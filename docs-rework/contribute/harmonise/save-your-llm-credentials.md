@@ -39,11 +39,11 @@ A key is 1 to 1024 printable ASCII characters, without spaces.
 - **A new key:** type it into **API key** and click **Save**.
 - **Another provider:** choose it and its model, and type your key for that provider: another provider needs its own key.
 
-Runs that have already started keep the credentials they started with. What you save applies to the runs you start afterwards.
+What you save applies to the next step that calls the LLM, in the runs already open too.
 
 ## Delete your credentials
 
-Click **Delete** in the section and confirm. You cannot start a run until you save credentials again. Runs that have already started keep the credentials they started with.
+Click **Delete** in the section and confirm. You cannot start a run until you save credentials again. Until then, in your open runs, Transform fails, and Read plans by file names only.
 
 ## When your credentials stop working
 
@@ -52,7 +52,7 @@ A Harmonisation Administrator can remove a provider, or one of its models, after
 - *Your provider is no longer offered: choose another*
 - *Your model is no longer offered: choose another*
 
-Until you choose again and save, you cannot start a run.
+Until you choose again and save, you cannot start a run, and in your open runs Transform fails, and Read plans by file names only.
 
 ## Check your key
 
@@ -62,14 +62,14 @@ A failed step says why in a sentence, with the provider's answer, and links to y
 
 | Meaning | What to do |
 | --- | --- |
-| The provider refused your key. | Check the key with your provider, save it again, and start a new run. |
-| The provider does not know your model, or your key may not use it. | Choose a model your key may use, save, and start a new run. |
+| The provider refused your key. | Check the key with your provider, and save it again. |
+| The provider does not know your model, or your key may not use it. | Choose a model your key may use, and save. |
 | The provider did not answer. | Try again later. If it persists, ask your administrator whether ODM can reach the provider. |
-| No credentials were saved when the run started. | Save your credentials and start a new run. |
+| No usable credentials were saved when the step started. | Save your credentials. |
 
 A step can also fail for another reason, such as an answer from the provider that ODM does not expect, or a provider address it cannot call. Its message then says why.
 
-A run keeps the credentials it started with, so a key you fix applies to the next run, not to the run that found the problem.
+Each step that calls the LLM takes your credentials as they are when it starts, so a key you fix applies to the next such step, in the run that found the problem too.
 
 A transformation that calls the LLM fails for the same causes, and says so in the same way. Read fails only when no file of the folder could be read: a file that the LLM could not read is listed as failed, and an entity schema that the LLM could not draw is reported as an error of Read. A transformation also fails when your provider does not use the OpenAI API: see [Which provider to choose](#which-provider-to-choose).
 

@@ -56,7 +56,7 @@ The response, `200 OK`, is your credentials, without the key, which ODM never re
 
 `apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`.
 
-Runs that have already started keep the credentials they started with: what you save applies to the runs you start afterwards.
+What you save applies to the next step that calls the LLM, in the runs already open too.
 
 ## Read your credentials
 
@@ -81,7 +81,7 @@ A run can start only while `status` is `USABLE`. `PROVIDER_REMOVED` or `MODEL_RE
 DELETE /api/v1/harmonisation/llm-credentials
 ```
 
-Returns `204 No Content`. You cannot start a run until you save credentials again; runs already started keep theirs.
+Returns `204 No Content`. You cannot start a run until you save credentials again. Until then, in your open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.
 
 ## Manage the providers
 
@@ -120,7 +120,7 @@ To remove a provider and its models:
 DELETE /api/v1/harmonisation/llm-providers/{id}
 ```
 
-Curators who chose a provider you remove, or a model you no longer list, keep their credentials, which then read `PROVIDER_REMOVED` or `MODEL_REMOVED`, and cannot start runs until they choose again. Runs already started keep what they started with.
+Curators who chose a provider you remove, or a model you no longer list, keep their credentials, which then read `PROVIDER_REMOVED` or `MODEL_REMOVED`, and cannot start runs until they choose again. Until then, in their open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.
 
 ## Related
 
