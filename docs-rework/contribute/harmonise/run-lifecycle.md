@@ -60,7 +60,7 @@ Once ready, the run is `READY`. It takes the steps you ask for one at a time, in
 
 A step that fails does not end the run: the run goes on to the next step, or waits for one.
 
-The stages of a run, Read, Transform and Import (the steps `extract`, `transform` and `export`), and an upload to ODM (`upload-to-odm`) do not wait for their turn: the run takes one only when it is `READY`, with no step waiting or in progress, and starts it at once. One you ask for just as the run takes another step is refused: ask for it again. For the stages and their review, see [About Harmonise](about-harmonise.md#stages-attempts-and-review).
+The stages of a run, Read, Transform and Import (the steps `extract`, `transform` and `export`), do not wait for their turn: the run takes one only when it is `READY`, with no step waiting or in progress, and starts it at once. One you ask for just as the run takes another step is refused: ask for it again. For the stages and their review, see [About Harmonise](about-harmonise.md#stages-attempts-and-review).
 
 Each run has storage of its own for the files it works on, of a size your administrator sets, and it is deleted once the run is over. The files you download from the run page, the input files of a Read attempt and the package files of a Transform attempt, are copies the run stored in ODM: they stay once the run is over. A step that runs out of that storage fails with an error that starts `No space left` and says how much the run has. If your steps need more, let your administrator know.
 
