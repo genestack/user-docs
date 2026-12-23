@@ -56,7 +56,7 @@ The response, `200 OK`, is your credentials, without the key, which ODM never re
 
 `apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`.
 
-What you save applies to the next step that calls the LLM, in the runs already open too.
+What you save applies to the next step you ask for that calls the LLM, in the runs already open too.
 
 ## Read your credentials
 

@@ -20,7 +20,7 @@ This guide explains how to start a Harmonise run, how to finish it, and how to f
 3. In **Bucket**, enter the name of the bucket, for example `bio-test-data`.
 4. In **Dataset folder**, enter the path of the folder that holds the study's files, within the bucket, for example `harmonisation-demo/GSE266358`.
 5. Click **Start run**. The new run's page opens.
-6. Wait while the run is `PENDING`: ODM is setting up its processing environment. Once the run is `READY`, it reads the folder by itself, as its first attempt, `extract-1`.
+6. Wait while the run is `PENDING`: ODM is setting up its processing environment. Once that is ready, the run reads the folder by itself, as its first attempt, `extract-1`.
 
 **Start run** stays disabled until you enter a bucket and a folder. If **New run** is disabled, point at it to see why. Usually it is because you have no LLM credentials ODM can use: follow the link to your Profile page and save them.
 

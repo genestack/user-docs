@@ -43,7 +43,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
 | `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use. |
-| `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached. A file download answers it only when the database or ODM's storage cannot be reached. Retry later. |
+| `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A file download also needs ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
 
 ## Run
 
@@ -53,19 +53,19 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `status` | One of the [run statuses](#run-statuses). |
 | `startedBy` | Email of the Curator who started the run, the only user who sees and steers it. |
 | `createdAt` | When the run started. |
-| `readyAt` | When the run first became ready to take steps. |
+| `readyAt` | When the run's processing environment became ready. |
 | `finishedAt` | When ODM ended the run; set once it is `FINISHED` or `FAILED`. |
 | `exitCode` | `0` once the run shut down cleanly; for a failed run, the exit code of its process, if it exited. Absent otherwise. |
 | `reason` | Why the run waits, failed or ended as it did, for example `ErrImagePull` or `Finished before its Pod was ready`. |
-| `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run is `READY`. A first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. |
-| `connected` | Whether the run's processing environment is running now; `false` once the run is over. |
+| `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run's processing environment is ready. A first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. |
+| `connected` | Whether the run's processing environment answered this request. While it does not, the run is shown as ODM last stored it, and takes no step. `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
-| `study` | The study the run harmonises, its `title` and its `tags`, as ODM read them from a review payload when it arrived. Absent until an `extract` step has sent an entity schema with a `title`. |
+| `study` | The study the run harmonises, its `title` and its `tags`, as the run read them from a step's review payload. Absent until an `extract` step whose entity schema has a `title` has ended. |
 
 ODM sets `study` from two sources:
 
-- **The latest extraction**, once an `extract` step sends an entity schema with a `title`. `title` is the entity schema's `title`. `tags` are the entity schema's `accession`, then the ODM `data_class` of each measurement, each once, in the entity schema's order.
-- **The latest transformation**, once a `transform` step sends its review payload. This replaces the extraction's study, and no later extraction replaces it. `title` is the package's `Study Title`, or `Untitled study` when the package gives none. `tags` are what the package says of the study, in this order, each only when the package gives it:
+- **The latest extraction**, once an `extract` step whose entity schema has a `title` has ended. `title` is the entity schema's `title`. `tags` are the entity schema's `accession`, then the ODM `data_class` of each measurement, each once, in the entity schema's order.
+- **The latest transformation**, once a `transform` step with a review payload has ended. This replaces the extraction's study, and no later extraction replaces it. `title` is the package's `Study Title`, or `Untitled study` when the package gives none. `tags` are what the package says of the study, in this order, each only when the package gives it:
     1. The assay: `Assay Type` of the libraries, preparations or samples, for example `RNA-Seq`.
     2. The species: `Species` of the samples, for example `Homo sapiens`.
     3. The diseases of the samples, as `A vs B`, at most three, then how many others, for example `psoriasis vs healthy`.
@@ -75,7 +75,7 @@ ODM sets `study` from two sources:
 
 | Status | Meaning |
 | --- | --- |
-| `PENDING` | The run has started, and its processing environment is being set up. Steps are refused. |
+| `PENDING` | The run has started, and its processing environment is being set up, until its first extraction starts. Steps are refused. |
 | `READY` | The run waits for a step. |
 | `RUNNING` | The run is taking a step, or has one queued to start. |
 | `FINISHING` | The run was finished, and completes the step in progress before it shuts down. |
@@ -91,7 +91,7 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 
 | Field | Description |
 | --- | --- |
-| `id` | Unique within the run: `check-llm-1`, `extract-1`, `transform-1`, `export-1`, … and `shutdown`. Each action numbers its steps on its own. `extract-1` is the extraction ODM queues itself, so yours are `extract-2` on. A number can be missing, for example that of a step ODM withdrew: an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, or, about 30 seconds later, an `export` step whose request failed before the run started it. Its number is not used again. |
+| `id` | Unique within the run: `check-llm-1`, `extract-1`, `transform-1`, `export-1`, … and `shutdown`. Each action numbers its steps on its own. `extract-1` is the extraction ODM starts itself, so yours are `extract-2` on. |
 | `action` | `check-llm`, `extract`, `transform`, `export` or `shutdown`. |
 | `status` | One of the [step statuses](#step-statuses). |
 | `startedAt`, `finishedAt` | When the step started and ended. |
@@ -121,7 +121,7 @@ What `POST /api/v1/harmonisation/runs` takes:
 
 | Where the run is | Approve | Rerun with `feedback` |
 | --- | --- | --- |
-| No successful extraction: ODM queues `extract-1` itself once the run is `READY` | `POST .../extract` with `path`, only if `extract-1` failed | — |
+| No successful extraction: ODM starts `extract-1` itself once the run's processing environment is ready | `POST .../extract` with `path`, only if `extract-1` failed | — |
 | An extraction succeeded, no transformation yet | `POST .../transform` with `templateId` | `POST .../extract` with `feedback` on the latest extraction |
 | A transformation succeeded, no export yet | `POST .../export` | `POST .../transform` with `feedback` on the latest transformation: the UI does not offer it |
 | An export succeeded | No more phases: ODM finishes the run itself | — |
@@ -144,7 +144,7 @@ ODM keeps the feedback with the step, and the run does not use it: an `extract` 
 | `PENDING` | The step waits for its turn. |
 | `RUNNING` | The run is taking the step. |
 | `SUCCEEDED` | The step completed. |
-| `FAILED` | The step did not complete, also when the run's processing environment failed while the step was sent to it. |
+| `FAILED` | The step did not complete, also when the run's processing environment failed while it ran the step. |
 | `SKIPPED` | The step never ran, because the run was finished, or failed, before its turn. |
 
 ### LLM failures
@@ -154,10 +154,10 @@ ODM keeps the feedback with the step, and the run does not use it: an `extract` 
 | `LLM_KEY_REJECTED` | The provider refused the key. |
 | `LLM_MODEL_UNAVAILABLE` | The provider does not know the model, or the key may not use it. |
 | `LLM_UNREACHABLE` | No answer from the provider. |
-| `LLM_KEY_MISSING` | The run's Curator had no usable credentials when the step started. |
+| `LLM_KEY_MISSING` | The run's Curator had no usable credentials when the step was asked for. |
 | `LLM_API_UNSUPPORTED` | The step needs an API the provider does not speak: `transform` needs `OPENAI`. |
 
-Each step that calls the LLM takes its Curator's credentials as they are when it starts: a key saved since applies to the next such step.
+Each step that calls the LLM takes its Curator's credentials as they are when it is asked for: a key saved since applies to the next such step.
 
 ## Review
 
