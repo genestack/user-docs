@@ -30,7 +30,7 @@ Returns the providers, disabled ones included, ordered by name, each with its mo
     "name": "OpenAI",
     "api": "OPENAI",
     "baseUrl": "https://api.openai.com",
-    "models": ["gpt-6-astra"],
+    "models": ["gpt-6-astra", "gpt-6.2-sol"],
     "enabled": true,
     "updatedAt": "2026-10-26T12:00:00Z"
   }

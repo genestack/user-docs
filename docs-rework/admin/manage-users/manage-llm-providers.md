@@ -19,9 +19,9 @@ Assign it sparingly, and to users who do not start Harmonise runs themselves. A 
 
 Every ODM instance starts with one provider, which you can edit or disable like any other:
 
-| Id | Name | API | Base URL | Model |
+| Id | Name | API | Base URL | Models |
 | --- | --- | --- | --- | --- |
-| `openai` | OpenAI | OpenAI or compatible | `https://api.openai.com` | `gpt-6-astra` |
+| `openai` | OpenAI | OpenAI or compatible | `https://api.openai.com` | `gpt-6-astra`, `gpt-6.2-sol` |
 
 ## Prerequisites
 
