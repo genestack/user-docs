@@ -11,9 +11,9 @@ Harmonise runs call a large language model (LLM) with each Curator's own API key
 
 Managing LLM providers takes the **LLM Providers Administrator** role, whose description in **Users and Roles** reads "Manages the LLM providers and models users choose from for Harmonise." It is the only thing the role allows: it grants no access to study data, and holders who are not in the Curator group do not see Harmonise itself.
 
-The system account `root@genestack.com` holds it by default. Any other user gets it like any other role, from a user with the **Organisation Administrator** role; see [Assign and remove roles](assign-and-remove-roles.md).
+Users get it like any other role, from a user with the **Organisation Administrator** role; see [Assign and remove roles](assign-and-remove-roles.md).
 
-Assign it sparingly, and to users who do not start Harmonise runs themselves. A provider's base URL is where every run of a Curator who chooses that provider sends their API key, and a run acts in ODM with the full identity of the Curator who started it: a run of a Curator who holds the role could change a provider's base URL too, and collect the keys of the Curators who choose it. Since `root@genestack.com` is a Curator and holds the role by default, consider removing it from root if root starts runs.
+Assign it sparingly, and to users who do not start Harmonise runs themselves. A provider's base URL is where every run of a Curator who chooses that provider sends their API key, and a run acts in ODM with the full identity of the Curator who started it: a run of a Curator who holds the role could change a provider's base URL too, and collect the keys of the Curators who choose it.
 
 ## The default providers
 
