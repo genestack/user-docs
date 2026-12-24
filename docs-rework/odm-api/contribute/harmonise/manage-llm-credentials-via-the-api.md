@@ -21,7 +21,7 @@ For how runs use credentials, see [About the Harmonisation API](about-the-harmon
 GET /api/v1/llm/providers
 ```
 
-Returns the providers, ordered by name, each with its models:
+Returns the providers, disabled ones included, ordered by name, each with its models:
 
 ```json
 [
@@ -31,12 +31,13 @@ Returns the providers, ordered by name, each with its models:
     "api": "OPENAI",
     "baseUrl": "https://api.openai.com",
     "models": ["gpt-6-astra"],
+    "enabled": true,
     "updatedAt": "2026-10-26T12:00:00Z"
   }
 ]
 ```
 
-Note the `id` of the provider you have a key for, and the model you want.
+Note the `id` of the provider you have a key for, and the model you want. Its `enabled` must be `true`: you cannot choose a disabled provider.
 
 ## Save your credentials
 
@@ -54,7 +55,7 @@ PUT /api/v1/llm/credentials
 
 The response, `200 OK`, is your credentials, without the key, which ODM never returns. Saving replaces any credentials saved before, and makes no call to the provider: to find out whether it accepts the key, have a run check it (`POST /api/v1/harmonisation/runs/{id}/check-llm`; see [How to run Harmonise via the API](how-to-run-harmonise-via-the-api.md#step-4-ask-the-run-for-steps)).
 
-`apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`.
+`apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown or disabled provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`.
 
 What you save applies to the next step you ask for that calls the LLM, in the runs already open too.
 
@@ -73,7 +74,7 @@ GET /api/v1/llm/credentials
 }
 ```
 
-A run can start only while `status` is `USABLE`. `PROVIDER_REMOVED` or `MODEL_REMOVED` means an LLM Providers Administrator removed your provider or model since you saved them: save credentials again with another. `404 Not Found` means you have none saved.
+A run can start only while `status` is `USABLE`. `PROVIDER_DISABLED` or `MODEL_REMOVED` means an LLM Providers Administrator disabled your provider or removed your model since you saved them: save credentials again with another. `404 Not Found` means you have none saved.
 
 ## Delete your credentials
 
@@ -85,7 +86,7 @@ Returns `204 No Content`. You cannot start a run until you save credentials agai
 
 ## Manage the providers
 
-Holders of the **LLM Providers Administrator** role add, change and remove providers. Other users get `403 Forbidden`.
+Holders of the **LLM Providers Administrator** role add, change, disable and enable providers. Other users get `403 Forbidden`.
 
 To add a provider:
 
@@ -103,24 +104,22 @@ POST /api/v1/llm/providers
 }
 ```
 
-- `id` is fixed once the provider is added: lowercase letters, digits and hyphens, at most 64 characters. An `id` in use is refused with `409 Conflict`.
+- `id` is fixed once the provider is added: lowercase letters, digits and hyphens, at most 64 characters. An `id` in use, even by a disabled provider, is refused with `409 Conflict`.
 - `api` is the API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Only `OPENAI` can take a study through every stage: see [Which provider to choose](../../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
 - `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. Every run of a Curator who chooses this provider sends their key there.
 - `models` lists at least one model, as the provider names it.
 
-To change a provider, send the whole provider again, with the same `id`:
+To change a provider, send the whole provider again, with the same `id` and `baseUrl`:
 
 ```text
 PUT /api/v1/llm/providers/{id}
 ```
 
-To remove a provider and its models:
+Another `baseUrl` is refused with `400 Bad Request`, so that the keys Curators saved for the provider go to no other address. For another URL, disable the provider and add a new one under another `id`.
 
-```text
-DELETE /api/v1/llm/providers/{id}
-```
+A provider cannot be deleted, only disabled: send it with `"enabled": false`. Curators cannot choose a disabled provider, and runs cannot use it. To enable it again, send it with `"enabled": true`. A `PUT` without `enabled` enables the provider too: include `"enabled": false` in every change to a provider that is to stay disabled.
 
-Curators who chose a provider you remove, or a model you no longer list, keep their credentials, which then read `PROVIDER_REMOVED` or `MODEL_REMOVED`, and cannot start runs until they choose again. Until then, in their open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.
+Curators who chose a provider you disable, or a model you no longer list, keep their credentials, which then read `PROVIDER_DISABLED` or `MODEL_REMOVED`, and cannot start runs until they choose again, or you enable the provider again. Until then, in their open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.
 
 ## Related
 

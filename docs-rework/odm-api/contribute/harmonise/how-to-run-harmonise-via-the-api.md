@@ -21,7 +21,7 @@ For the concepts behind runs, see [About the Harmonisation API](about-the-harmon
 GET /api/v1/llm/credentials
 ```
 
-A run can start only if the response's `status` is `USABLE`. A `404 Not Found` response means you have no credentials saved; `PROVIDER_REMOVED` or `MODEL_REMOVED` means you must choose again. In both cases, save your credentials first.
+A run can start only if the response's `status` is `USABLE`. A `404 Not Found` response means you have no credentials saved; `PROVIDER_DISABLED` or `MODEL_REMOVED` means you must choose again. In both cases, save your credentials first.
 
 ## Step 2: Start a run
 

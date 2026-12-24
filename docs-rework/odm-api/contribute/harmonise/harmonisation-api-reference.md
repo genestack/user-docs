@@ -27,12 +27,11 @@ Times are ISO 8601, in UTC.
 | `GET /api/v1/llm/credentials` | Curators | Reads your credentials, without the key | `200`, the credentials |
 | `PUT /api/v1/llm/credentials` | Curators | Saves your credentials, replacing any saved before | `200`, the credentials |
 | `DELETE /api/v1/llm/credentials` | Curators | Deletes your credentials | `204` |
-| `GET /api/v1/llm/providers` | Curators and LLM Providers Administrators | Lists the providers, ordered by name | `200`, providers |
+| `GET /api/v1/llm/providers` | Curators and LLM Providers Administrators | Lists the providers, disabled ones included, ordered by name | `200`, providers |
 | `POST /api/v1/llm/providers` | LLM Providers Administrators | Adds a provider | `201`, the provider |
-| `PUT /api/v1/llm/providers/{id}` | LLM Providers Administrators | Replaces a provider's name, API, base URL and models | `200`, the provider |
-| `DELETE /api/v1/llm/providers/{id}` | LLM Providers Administrators | Removes a provider and its models | `204` |
+| `PUT /api/v1/llm/providers/{id}` | LLM Providers Administrators | Replaces a provider's name, API and models, and enables or disables it | `200`, the provider |
 
-A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is how a run is ended or cancelled.
+A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is how a run is ended or cancelled. There is no endpoint to delete a provider either: disable it with `PUT`.
 
 ## Errors
 
@@ -42,7 +41,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not an LLM Providers Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
-| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use. |
+| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use, even by a disabled provider. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A file download also needs ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
 
 ## Run
@@ -247,14 +246,14 @@ What `GET` and `PUT /api/v1/llm/credentials` return. ODM never returns the key.
 | --- | --- |
 | `provider` | Id of the provider. |
 | `model` | The model. |
-| `status` | `USABLE`: runs can start with them. `PROVIDER_REMOVED` or `MODEL_REMOVED`: an LLM Providers Administrator removed the provider or the model since, and no run can start until you choose again. |
+| `status` | `USABLE`: runs can start with them. `PROVIDER_DISABLED` or `MODEL_REMOVED`: an LLM Providers Administrator disabled the provider or removed the model since, and no run can start until you choose again, or the provider is enabled again. |
 | `updatedAt` | When you last saved them. |
 
 What `PUT` takes:
 
 | Field | Description |
 | --- | --- |
-| `provider` | Required. Id of a provider. |
+| `provider` | Required. Id of an enabled provider. |
 | `model` | Required. One of that provider's models. |
 | `apiKey` | Your key: 1 to 1024 printable ASCII characters, without spaces. Required with no credentials saved, or with another provider than the saved one; left out, the saved key stays. |
 
@@ -265,6 +264,7 @@ What `PUT` takes:
 | `id` | Chosen when the provider is added, and fixed after: lowercase letters, digits and hyphens, at most 64 characters. |
 | `name` | The name Curators see, at most 128 characters. |
 | `api` | The API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. |
-| `baseUrl` | The root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. |
+| `baseUrl` | The root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. Fixed once the provider is added: a `PUT` with another is refused with `400 Bad Request`. |
 | `models` | At least one model, as the provider names them, in printable ASCII without spaces. Returned sorted. |
+| `enabled` | Whether Curators can choose the provider, and runs use it. `true` when a request leaves it out, also in `PUT`. |
 | `updatedAt` | Read-only. When the provider was last added or changed. |

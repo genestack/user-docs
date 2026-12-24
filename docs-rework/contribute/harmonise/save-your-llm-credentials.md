@@ -47,12 +47,12 @@ Click **Delete** in the section and confirm. You cannot start a run until you sa
 
 ## When your credentials stop working
 
-An LLM Providers Administrator can remove a provider, or one of its models, after you chose it. The section then says so:
+An LLM Providers Administrator can disable a provider, or remove one of its models, after you chose it. The section then says so:
 
-- *Your provider is no longer offered: choose another*
+- *Your provider is disabled: choose another*
 - *Your model is no longer offered: choose another*
 
-Until you choose again and save, you cannot start a run, and in your open runs Transform fails, and Read plans by file names only.
+Until you choose again and save, or the provider is enabled again, you cannot start a run, and in your open runs Transform fails, and Read plans by file names only.
 
 ## Check your key
 

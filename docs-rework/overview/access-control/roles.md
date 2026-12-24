@@ -19,7 +19,7 @@ These are platform roles, assigned to individual users across the whole instance
 | Orphan Data Administrator | List and delete detached objects through the API | Deletion is irreversible. Assign only to administrators responsible for data cleanup. |
 | Transformation Configuration Administrator | Create, update, and archive transformation configurations through the API | Configurations are reused across jobs. Assign only to users who maintain ingestion pipelines. |
 | Reference Data Administrator | Delete reference genomes and dictionaries through the API | Deletion is irreversible and affects all users. Assign only to responsible Data Owners. |
-| LLM Providers Administrator | Add, edit and remove the LLM providers and models users choose from for Harmonise | Grants no access to study content, metadata, or files. A provider's base URL receives the API keys of the Curators who choose it, so assign it only to trusted administrators who do not start Harmonise runs themselves. |
+| LLM Providers Administrator | Add, edit and disable the LLM providers users choose from for Harmonise, and set their models | Grants no access to study content, metadata, or files. A provider's base URL receives the API keys of the Curators who choose it, so assign it only to trusted administrators who do not start Harmonise runs themselves. |
 | Audit Log Administrator | Search and review audit events across the platform via the API | Grants no access to study content, metadata, or files. Only an **Organisation Administrator** can assign it, and it is never assigned automatically. |
 
 ## Related
