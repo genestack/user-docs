@@ -5,7 +5,7 @@ tab: odm-api
 
 # How to manage LLM credentials via the API
 
-Harmonise runs call a large language model (LLM) with the credentials of the Curator who started them: a provider, a model and their own API key. This guide covers saving, reading and deleting your credentials through the Harmonisation API and, for Harmonisation Administrators, managing the providers and models Curators choose from.
+Harmonise runs call a large language model (LLM) with the credentials of the Curator who started them: a provider, a model and their own API key. This guide covers saving, reading and deleting your credentials through the Harmonisation API and, for LLM Providers Administrators, managing the providers and models Curators choose from.
 
 For how runs use credentials, see [About the Harmonisation API](about-the-harmonisation-api.md). For every field, see the [Harmonisation API reference](harmonisation-api-reference.md#llm-credentials).
 
@@ -13,7 +13,7 @@ For how runs use credentials, see [About the Harmonisation API](about-the-harmon
 
 - An API token. See [Authentication and tokens](../../getting-started/authentication-and-tokens.md).
 - For your credentials: Curator group membership, and an API key for one of the providers your ODM instance offers.
-- For the providers: the **Harmonisation Administrator** role. See [Manage LLM providers](../../../admin/manage-users/manage-llm-providers.md).
+- For the providers: the **LLM Providers Administrator** role. See [Manage LLM providers](../../../admin/manage-users/manage-llm-providers.md).
 
 ## List the providers and models
 
@@ -73,7 +73,7 @@ GET /api/v1/harmonisation/llm-credentials
 }
 ```
 
-A run can start only while `status` is `USABLE`. `PROVIDER_REMOVED` or `MODEL_REMOVED` means a Harmonisation Administrator removed your provider or model since you saved them: save credentials again with another. `404 Not Found` means you have none saved.
+A run can start only while `status` is `USABLE`. `PROVIDER_REMOVED` or `MODEL_REMOVED` means an LLM Providers Administrator removed your provider or model since you saved them: save credentials again with another. `404 Not Found` means you have none saved.
 
 ## Delete your credentials
 
@@ -85,7 +85,7 @@ Returns `204 No Content`. You cannot start a run until you save credentials agai
 
 ## Manage the providers
 
-Holders of the **Harmonisation Administrator** role add, change and remove providers. Other users get `403 Forbidden`.
+Holders of the **LLM Providers Administrator** role add, change and remove providers. Other users get `403 Forbidden`.
 
 To add a provider:
 

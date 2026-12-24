@@ -27,10 +27,10 @@ Times are ISO 8601, in UTC.
 | `GET /api/v1/harmonisation/llm-credentials` | Curators | Reads your credentials, without the key | `200`, the credentials |
 | `PUT /api/v1/harmonisation/llm-credentials` | Curators | Saves your credentials, replacing any saved before | `200`, the credentials |
 | `DELETE /api/v1/harmonisation/llm-credentials` | Curators | Deletes your credentials | `204` |
-| `GET /api/v1/harmonisation/llm-providers` | Curators and Harmonisation Administrators | Lists the providers, ordered by name | `200`, providers |
-| `POST /api/v1/harmonisation/llm-providers` | Harmonisation Administrators | Adds a provider | `201`, the provider |
-| `PUT /api/v1/harmonisation/llm-providers/{id}` | Harmonisation Administrators | Replaces a provider's name, API, base URL and models | `200`, the provider |
-| `DELETE /api/v1/harmonisation/llm-providers/{id}` | Harmonisation Administrators | Removes a provider and its models | `204` |
+| `GET /api/v1/harmonisation/llm-providers` | Curators and LLM Providers Administrators | Lists the providers, ordered by name | `200`, providers |
+| `POST /api/v1/harmonisation/llm-providers` | LLM Providers Administrators | Adds a provider | `201`, the provider |
+| `PUT /api/v1/harmonisation/llm-providers/{id}` | LLM Providers Administrators | Replaces a provider's name, API, base URL and models | `200`, the provider |
+| `DELETE /api/v1/harmonisation/llm-providers/{id}` | LLM Providers Administrators | Removes a provider and its models | `204` |
 
 A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is how a run is ended or cancelled.
 
@@ -40,7 +40,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | --- | --- |
 | `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; a first extraction without `path`, or with a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
-| `403 Forbidden` | Not a Curator, or, to change providers, not a Harmonisation Administrator. |
+| `403 Forbidden` | Not a Curator, or, to change providers, not an LLM Providers Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
 | `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A file download also needs ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
@@ -247,7 +247,7 @@ What `GET` and `PUT /api/v1/harmonisation/llm-credentials` return. ODM never ret
 | --- | --- |
 | `provider` | Id of the provider. |
 | `model` | The model. |
-| `status` | `USABLE`: runs can start with them. `PROVIDER_REMOVED` or `MODEL_REMOVED`: a Harmonisation Administrator removed the provider or the model since, and no run can start until you choose again. |
+| `status` | `USABLE`: runs can start with them. `PROVIDER_REMOVED` or `MODEL_REMOVED`: an LLM Providers Administrator removed the provider or the model since, and no run can start until you choose again. |
 | `updatedAt` | When you last saved them. |
 
 What `PUT` takes:

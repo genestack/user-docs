@@ -25,7 +25,7 @@ The API lives under `/api/v1/harmonisation` and has three resources:
 Every call needs an API token or an access token; see [Authentication and tokens](../../getting-started/authentication-and-tokens.md).
 
 - **Runs and LLM credentials** are for users in the **Curator** group. A Curator sees and steers only the runs they started, and reads and changes only their own credentials. Other users get `403 Forbidden`.
-- **LLM providers** can be listed by Curators and by holders of the **Harmonisation Administrator** role. Only Harmonisation Administrators can add, change or remove them, because a provider's base URL is where every run of a Curator who chooses it sends their key.
+- **LLM providers** can be listed by Curators and by holders of the **LLM Providers Administrator** role. Only LLM Providers Administrators can add, change or remove them, because a provider's base URL is where every run of a Curator who chooses it sends their key.
 
 ## A run works as you
 
@@ -48,5 +48,5 @@ Runs depend on the cluster their processing environments run on, and their histo
 ## Related
 
 - [How to run Harmonise via the API](how-to-run-harmonise-via-the-api.md), the end-to-end steps of a run.
-- [Manage LLM credentials via the API](manage-llm-credentials-via-the-api.md), your credentials and, for Harmonisation Administrators, the providers.
+- [Manage LLM credentials via the API](manage-llm-credentials-via-the-api.md), your credentials and, for LLM Providers Administrators, the providers.
 - [Harmonisation API reference](harmonisation-api-reference.md), every endpoint, field and value.

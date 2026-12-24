@@ -49,7 +49,7 @@ When a run starts an import, ODM creates an API token for you, named `Harmonise-
 
 ## The LLM and your key
 
-A run calls an LLM with your own API key, for a provider and a model you choose on your Profile page. The calls go from the run straight to the provider, so the provider bills them to your account with it. Which providers and models you can choose from is up to a user with the **Harmonisation Administrator** role; see [Manage LLM providers](../../admin/manage-users/manage-llm-providers.md).
+A run calls an LLM with your own API key, for a provider and a model you choose on your Profile page. The calls go from the run straight to the provider, so the provider bills them to your account with it. Which providers and models you can choose from is up to a user with the **LLM Providers Administrator** role; see [Manage LLM providers](../../admin/manage-users/manage-llm-providers.md).
 
 You cannot start a run until you have saved credentials that ODM can use. Each step of a run that calls the LLM takes your credentials as they are when it is asked for: credentials you save later apply to the next such step, in the runs already open too. ODM never shows your key again once it is saved. See [Save your LLM credentials](save-your-llm-credentials.md).
 

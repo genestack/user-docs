@@ -10,7 +10,7 @@ Harmonise runs call a large language model (LLM) with your own API key. This gui
 ## Prerequisites
 
 - Membership of the **Curator** group.
-- An account with one of the LLM providers your ODM instance offers, and an API key for it. The providers and their models are set up by a user with the **Harmonisation Administrator** role; see [Manage LLM providers](../../admin/manage-users/manage-llm-providers.md).
+- An account with one of the LLM providers your ODM instance offers, and an API key for it. The providers and their models are set up by a user with the **LLM Providers Administrator** role; see [Manage LLM providers](../../admin/manage-users/manage-llm-providers.md).
 
 ## Which provider to choose
 
@@ -19,7 +19,7 @@ The stages of a run call the LLM through the OpenAI API:
 - **Read** reads most file formats without the LLM. It needs a provider that uses the OpenAI API for xlsx, docx and PDF files, and to draw the study's entity schema. With another provider, those files fail to read, and Read draws no entity schema.
 - **Transform** needs a provider that uses the OpenAI API, and the entity schema. With another provider, the transformation fails, saying that your provider does not support the API it needs.
 
-To take a study through every stage, choose such a provider, `openai` for example, and a key for it. Ask your Harmonisation Administrator which of your instance's providers use the OpenAI API.
+To take a study through every stage, choose such a provider, `openai` for example, and a key for it. Ask your LLM Providers Administrator which of your instance's providers use the OpenAI API.
 
 ## Save your credentials
 
@@ -47,7 +47,7 @@ Click **Delete** in the section and confirm. You cannot start a run until you sa
 
 ## When your credentials stop working
 
-A Harmonisation Administrator can remove a provider, or one of its models, after you chose it. The section then says so:
+An LLM Providers Administrator can remove a provider, or one of its models, after you chose it. The section then says so:
 
 - *Your provider is no longer offered: choose another*
 - *Your model is no longer offered: choose another*

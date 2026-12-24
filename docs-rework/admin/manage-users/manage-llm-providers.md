@@ -7,9 +7,9 @@ tab: admin
 
 Harmonise runs call a large language model (LLM) with each Curator's own API key, for a provider and a model the Curator chooses on their Profile page. This guide explains how to set up the providers and models Curators choose from, and who may do it.
 
-## The Harmonisation Administrator role
+## The LLM Providers Administrator role
 
-Managing LLM providers takes the **Harmonisation Administrator** role, whose description in **Users and Roles** reads "Manages the LLM providers and models users choose from for Harmonise." It is the only thing the role allows: it grants no access to study data, and holders who are not in the Curator group do not see Harmonise itself.
+Managing LLM providers takes the **LLM Providers Administrator** role, whose description in **Users and Roles** reads "Manages the LLM providers and models users choose from for Harmonise." It is the only thing the role allows: it grants no access to study data, and holders who are not in the Curator group do not see Harmonise itself.
 
 The system account `root@genestack.com` holds it by default. Any other user gets it like any other role, from a user with the **Organisation Administrator** role; see [Assign and remove roles](assign-and-remove-roles.md).
 
@@ -26,7 +26,7 @@ Every ODM instance starts with two providers, which you can change or remove lik
 
 ## Prerequisites
 
-You must have the **Harmonisation Administrator** role.
+You must have the **LLM Providers Administrator** role.
 
 ## Open the LLM Providers page
 
