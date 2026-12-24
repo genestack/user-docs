@@ -26,11 +26,11 @@ Returns the providers, ordered by name, each with its models:
 ```json
 [
   {
-    "id": "anthropic",
-    "name": "Anthropic",
-    "api": "ANTHROPIC",
-    "baseUrl": "https://api.anthropic.com",
-    "models": ["claude-sonnet-5-5"],
+    "id": "openai",
+    "name": "OpenAI",
+    "api": "OPENAI",
+    "baseUrl": "https://api.openai.com",
+    "models": ["gpt-6-astra"],
     "updatedAt": "2026-10-26T12:00:00Z"
   }
 ]
@@ -46,8 +46,8 @@ PUT /api/v1/harmonisation/llm-credentials
 
 ```json
 {
-  "provider": "anthropic",
-  "model": "claude-sonnet-5-5",
+  "provider": "openai",
+  "model": "gpt-6-astra",
   "apiKey": "<your key>"
 }
 ```
@@ -66,8 +66,8 @@ GET /api/v1/harmonisation/llm-credentials
 
 ```json
 {
-  "provider": "anthropic",
-  "model": "claude-sonnet-5-5",
+  "provider": "openai",
+  "model": "gpt-6-astra",
   "status": "USABLE",
   "updatedAt": "2026-10-26T12:00:00Z"
 }
@@ -104,7 +104,7 @@ POST /api/v1/harmonisation/llm-providers
 ```
 
 - `id` is fixed once the provider is added: lowercase letters, digits and hyphens, at most 64 characters. An `id` in use is refused with `409 Conflict`.
-- `api` is the API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API.
+- `api` is the API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Only `OPENAI` can take a study through every stage: see [Which provider to choose](../../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
 - `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. Every run of a Curator who chooses this provider sends their key there.
 - `models` lists at least one model, as the provider names it.
 

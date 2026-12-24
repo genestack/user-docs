@@ -15,13 +15,12 @@ Users get it like any other role, from a user with the **Organisation Administra
 
 Assign it sparingly, and to users who do not start Harmonise runs themselves. A provider's base URL is where every run of a Curator who chooses that provider sends their API key, and a run acts in ODM with the full identity of the Curator who started it: a run of a Curator who holds the role could change a provider's base URL too, and collect the keys of the Curators who choose it.
 
-## The default providers
+## The default provider
 
-Every ODM instance starts with two providers, which you can change or remove like any other:
+Every ODM instance starts with one provider, which you can change or remove like any other:
 
 | Id | Name | API | Base URL | Model |
 | --- | --- | --- | --- | --- |
-| `anthropic` | Anthropic | Anthropic | `https://api.anthropic.com` | `claude-sonnet-5-5` |
 | `openai` | OpenAI | OpenAI or compatible | `https://api.openai.com` | `gpt-6-astra` |
 
 ## Prerequisites
@@ -38,7 +37,7 @@ Click the three-line menu at the top left of the Dashboard and select **LLM Prov
 2. Fill in the provider:
     - **Id**: a short identifier of lowercase letters, digits and hyphens, at most 64 characters. It cannot be changed later.
     - **Name**: the name Curators see.
-    - **API**: the API runs speak to the provider: **Anthropic**, or **OpenAI or compatible** for OpenAI and services compatible with its API.
+    - **API**: the API runs speak to the provider: **Anthropic**, or **OpenAI or compatible** for OpenAI and services compatible with its API. Only the latter can take a study through every stage: see [Which provider to choose](../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
     - **Base URL**: the root of the provider's API, starting with `https://` and without a version, for example `https://api.anthropic.com`.
     - **Models**: one per line, as the provider names them.
 3. Click **Add**.
