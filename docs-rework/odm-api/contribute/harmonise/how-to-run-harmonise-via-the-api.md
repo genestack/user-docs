@@ -5,7 +5,7 @@ tab: odm-api
 
 # How to run Harmonise via the API
 
-This guide covers the end-to-end steps of a Harmonise run through the Harmonisation API: check your credentials, start a run, wait until it is ready, ask it for steps, take a study through its stages, and finish it.
+This guide covers the end-to-end steps of a Harmonise run through the ODM API: check your credentials, start a run, wait until it is ready, ask it for steps, take a study through its stages, and finish it.
 
 For the concepts behind runs, see [About the Harmonisation API](about-the-harmonisation-api.md). For every field of a run, see the [Harmonisation API reference](harmonisation-api-reference.md).
 
@@ -18,7 +18,7 @@ For the concepts behind runs, see [About the Harmonisation API](about-the-harmon
 ## Step 1: Check your LLM credentials
 
 ```text
-GET /api/v1/harmonisation/llm-credentials
+GET /api/v1/llm/credentials
 ```
 
 A run can start only if the response's `status` is `USABLE`. A `404 Not Found` response means you have no credentials saved; `PROVIDER_REMOVED` or `MODEL_REMOVED` means you must choose again. In both cases, save your credentials first.

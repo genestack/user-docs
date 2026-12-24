@@ -5,7 +5,7 @@ tab: odm-api
 
 # Harmonisation API reference
 
-Every endpoint of the Harmonisation API, and the fields and values of what it returns. For the concepts, see [About the Harmonisation API](about-the-harmonisation-api.md). The full specification, where you can also try the calls, is the [Harmonisation API in Swagger](/swagger/?urls.primaryName=harmonisation).
+Every endpoint of the Harmonisation API and the LLM API, and the fields and values of what they return. For the concepts, see [About the Harmonisation API](about-the-harmonisation-api.md). The full specifications, where you can also try the calls, are the [Harmonisation API in Swagger](/swagger/?urls.primaryName=harmonisation) and the [LLM API in Swagger](/swagger/?urls.primaryName=llm).
 
 Times are ISO 8601, in UTC.
 
@@ -24,13 +24,13 @@ Times are ISO 8601, in UTC.
 | `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/entity-schema` | Curators | Reads the entity schema page of an `extract` step | `200`, the [entity schema page](#entity-schema-page), `text/html` |
 | `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` | Curators | Downloads a file an `extract` or a `transform` step of the run stored, also once the run is over | `200`, the [file](#stored-files), `application/octet-stream` |
 | `POST /api/v1/harmonisation/runs/{id}/finish` | Curators | Finishes a run. ODM also finishes a run once its export succeeded | `200`, the run |
-| `GET /api/v1/harmonisation/llm-credentials` | Curators | Reads your credentials, without the key | `200`, the credentials |
-| `PUT /api/v1/harmonisation/llm-credentials` | Curators | Saves your credentials, replacing any saved before | `200`, the credentials |
-| `DELETE /api/v1/harmonisation/llm-credentials` | Curators | Deletes your credentials | `204` |
-| `GET /api/v1/harmonisation/llm-providers` | Curators and LLM Providers Administrators | Lists the providers, ordered by name | `200`, providers |
-| `POST /api/v1/harmonisation/llm-providers` | LLM Providers Administrators | Adds a provider | `201`, the provider |
-| `PUT /api/v1/harmonisation/llm-providers/{id}` | LLM Providers Administrators | Replaces a provider's name, API, base URL and models | `200`, the provider |
-| `DELETE /api/v1/harmonisation/llm-providers/{id}` | LLM Providers Administrators | Removes a provider and its models | `204` |
+| `GET /api/v1/llm/credentials` | Curators | Reads your credentials, without the key | `200`, the credentials |
+| `PUT /api/v1/llm/credentials` | Curators | Saves your credentials, replacing any saved before | `200`, the credentials |
+| `DELETE /api/v1/llm/credentials` | Curators | Deletes your credentials | `204` |
+| `GET /api/v1/llm/providers` | Curators and LLM Providers Administrators | Lists the providers, ordered by name | `200`, providers |
+| `POST /api/v1/llm/providers` | LLM Providers Administrators | Adds a provider | `201`, the provider |
+| `PUT /api/v1/llm/providers/{id}` | LLM Providers Administrators | Replaces a provider's name, API, base URL and models | `200`, the provider |
+| `DELETE /api/v1/llm/providers/{id}` | LLM Providers Administrators | Removes a provider and its models | `204` |
 
 A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is how a run is ended or cancelled.
 
@@ -241,7 +241,7 @@ The download returns the file's bytes as `application/octet-stream`, an attachme
 
 ## LLM credentials
 
-What `GET` and `PUT /api/v1/harmonisation/llm-credentials` return. ODM never returns the key.
+What `GET` and `PUT /api/v1/llm/credentials` return. ODM never returns the key.
 
 | Field | Description |
 | --- | --- |

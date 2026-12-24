@@ -5,7 +5,7 @@ tab: odm-api
 
 # How to manage LLM credentials via the API
 
-Harmonise runs call a large language model (LLM) with the credentials of the Curator who started them: a provider, a model and their own API key. This guide covers saving, reading and deleting your credentials through the Harmonisation API and, for LLM Providers Administrators, managing the providers and models Curators choose from.
+Harmonise runs call a large language model (LLM) with the credentials of the Curator who started them: a provider, a model and their own API key. This guide covers saving, reading and deleting your credentials through the LLM API and, for LLM Providers Administrators, managing the providers and models Curators choose from.
 
 For how runs use credentials, see [About the Harmonisation API](about-the-harmonisation-api.md). For every field, see the [Harmonisation API reference](harmonisation-api-reference.md#llm-credentials).
 
@@ -18,7 +18,7 @@ For how runs use credentials, see [About the Harmonisation API](about-the-harmon
 ## List the providers and models
 
 ```text
-GET /api/v1/harmonisation/llm-providers
+GET /api/v1/llm/providers
 ```
 
 Returns the providers, ordered by name, each with its models:
@@ -41,7 +41,7 @@ Note the `id` of the provider you have a key for, and the model you want.
 ## Save your credentials
 
 ```text
-PUT /api/v1/harmonisation/llm-credentials
+PUT /api/v1/llm/credentials
 ```
 
 ```json
@@ -61,7 +61,7 @@ What you save applies to the next step you ask for that calls the LLM, in the ru
 ## Read your credentials
 
 ```text
-GET /api/v1/harmonisation/llm-credentials
+GET /api/v1/llm/credentials
 ```
 
 ```json
@@ -78,7 +78,7 @@ A run can start only while `status` is `USABLE`. `PROVIDER_REMOVED` or `MODEL_RE
 ## Delete your credentials
 
 ```text
-DELETE /api/v1/harmonisation/llm-credentials
+DELETE /api/v1/llm/credentials
 ```
 
 Returns `204 No Content`. You cannot start a run until you save credentials again. Until then, in your open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.
@@ -90,7 +90,7 @@ Holders of the **LLM Providers Administrator** role add, change and remove provi
 To add a provider:
 
 ```text
-POST /api/v1/harmonisation/llm-providers
+POST /api/v1/llm/providers
 ```
 
 ```json
@@ -111,13 +111,13 @@ POST /api/v1/harmonisation/llm-providers
 To change a provider, send the whole provider again, with the same `id`:
 
 ```text
-PUT /api/v1/harmonisation/llm-providers/{id}
+PUT /api/v1/llm/providers/{id}
 ```
 
 To remove a provider and its models:
 
 ```text
-DELETE /api/v1/harmonisation/llm-providers/{id}
+DELETE /api/v1/llm/providers/{id}
 ```
 
 Curators who chose a provider you remove, or a model you no longer list, keep their credentials, which then read `PROVIDER_REMOVED` or `MODEL_REMOVED`, and cannot start runs until they choose again. Until then, in their open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.

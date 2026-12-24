@@ -5,20 +5,20 @@ tab: odm-api
 
 # About the Harmonisation API
 
-The Harmonisation API is the ODM API for Harmonise: it lets you start Harmonise runs, steer them one step at a time, finish them, and read them back once they are over. It also holds the LLM credentials your runs use, and the LLM providers and models those credentials choose from. The ODM user interface calls the same API, so everything the Harmonise pages do can be scripted.
+The Harmonisation API is the ODM API for Harmonise: it lets you start Harmonise runs, steer them one step at a time, finish them, and read them back once they are over. The LLM credentials your runs use, and the LLM providers and models those credentials choose from, are in an API of their own, the LLM API. The ODM user interface calls the same APIs, so everything the Harmonise pages do can be scripted.
 
-For what Harmonise is and how a run behaves, see [About Harmonise](../../../contribute/harmonise/about-harmonise.md) and [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md). For every endpoint, field and value, see the [Harmonisation API reference](harmonisation-api-reference.md) and the [Harmonisation API in Swagger](/swagger/?urls.primaryName=harmonisation).
+For what Harmonise is and how a run behaves, see [About Harmonise](../../../contribute/harmonise/about-harmonise.md) and [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md). For every endpoint, field and value, see the [Harmonisation API reference](harmonisation-api-reference.md), the [Harmonisation API in Swagger](/swagger/?urls.primaryName=harmonisation) and the [LLM API in Swagger](/swagger/?urls.primaryName=llm).
 
 !!! note "Harmonise is in development"
-    The endpoints that ask a run for a step, the steps themselves and their review payloads are early versions and may change. Runs, their states, and LLM credentials and providers are the stable part of the API.
+    The endpoints that ask a run for a step, the steps themselves and their review payloads are early versions and may change. Runs, their states, and the LLM API are stable.
 
 ## Resources
 
-The API lives under `/api/v1/harmonisation` and has three resources:
+The Harmonisation API lives under `/api/v1/harmonisation`, and the LLM API under `/api/v1/llm`. Together they have three resources:
 
 - **Runs**, at `/api/v1/harmonisation/runs`. A run is one working session of Harmonise, which ODM starts as a processing environment of its own. You start a run, ask it for steps, which it takes one at a time, take a study through its stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`, reviewing the attempts of Read and Transform, and finish it. Each run is identified by its number: runs are numbered 1, 2, 3, … in the order they start, across the ODM instance.
-- **LLM credentials**, at `/api/v1/harmonisation/llm-credentials`. Your own provider, model and API key, which every run you start uses.
-- **LLM providers**, at `/api/v1/harmonisation/llm-providers`. The providers, and their models, that credentials choose from.
+- **LLM credentials**, at `/api/v1/llm/credentials`. Your own provider, model and API key, which every run you start uses.
+- **LLM providers**, at `/api/v1/llm/providers`. The providers, and their models, that credentials choose from.
 
 ## Who can do what
 
