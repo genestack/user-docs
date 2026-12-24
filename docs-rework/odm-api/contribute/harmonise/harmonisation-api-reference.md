@@ -266,4 +266,5 @@ What `PUT` takes:
 | `baseUrl` | The root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. Fixed once the provider is added: a `PUT` with another is refused with `400 Bad Request`. |
 | `models` | At least one model, as the provider names them, in printable ASCII without spaces. Returned sorted. |
 | `enabled` | Whether Curators can choose the provider, and runs use it. `true` when a request leaves it out, also in `PUT`. |
+| `apiKey` | Only in requests: ODM neither stores nor returns it. A key for the provider, with which ODM looks its models up: 1 to 1024 printable ASCII characters, without spaces. Required to add a provider, and in a `PUT` that adds a model or changes `api`; ignored in any other. |
 | `updatedAt` | Read-only. When the provider was last added or changed. |

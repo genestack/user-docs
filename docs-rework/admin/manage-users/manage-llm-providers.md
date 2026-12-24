@@ -25,7 +25,7 @@ Every ODM instance starts with one provider, which you can edit or disable like 
 
 ## Prerequisites
 
-You must have the **LLM Providers Administrator** role.
+You must have the **LLM Providers Administrator** role. To add a provider or a model, you also need an API key for the provider.
 
 ## Open the LLM Providers page
 
@@ -40,13 +40,18 @@ Click the three-line menu at the top left of the Dashboard and select **LLM Prov
     - **API**: the API runs speak to the provider: **Anthropic**, or **OpenAI or compatible** for OpenAI and services compatible with its API. Only the latter can take a study through every stage: see [Which provider to choose](../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
     - **Base URL**: the root of the provider's API, starting with `https://` and without a version, for example `https://api.anthropic.com`. It cannot be changed later.
     - **Models**: one per line, as the provider names them.
+    - **API key**: any key for the provider, 1 to 1024 printable ASCII characters, without spaces. ODM checks the models with it and does not store it: Curators save keys of their own.
 3. Click **Add**.
 
-Curators can choose the provider and its models on their Profile page at once. ODM does not call the provider when you add it: a wrong base URL or model shows only when a Curator saves a key for it.
+ODM first looks every model up at the provider with the key, which costs no tokens. If that fails, nothing is added, and the dialog says why: the provider refused the key, does not have one of the models for it, did not answer, or did not answer as an LLM provider does. The last three can also mean a wrong base URL. A provider that does not offer this lookup, `GET <base URL>/v1/models/<model>`, cannot be added.
+
+Once the provider is added, Curators can choose it and its models on their Profile page at once.
 
 ## Edit a provider
 
 Click **Edit** in the provider's row, change its name, API or models, and click **Save**. Its id and base URL stay, so that the keys Curators saved for it go to no other address.
+
+To add a model or change the API, enter an **API key** too: ODM looks up the models you add, or all of them for another API, as when you add a provider, and saves nothing if that fails. Other changes need no key.
 
 For another base URL, disable the provider and add a new one under another id. Curators who used the old one choose the new one and enter their key for it.
 

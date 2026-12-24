@@ -13,7 +13,7 @@ For how runs use credentials, see [About the Harmonisation API](about-the-harmon
 
 - An API token. See [Authentication and tokens](../../getting-started/authentication-and-tokens.md).
 - For your credentials: Curator group membership, and an API key for one of the providers your ODM instance offers.
-- For the providers: the **LLM Providers Administrator** role. See [Manage LLM providers](../../../admin/manage-users/manage-llm-providers.md).
+- For the providers: the **LLM Providers Administrator** role and, to add a provider or a model, an API key for the provider. See [Manage LLM providers](../../../admin/manage-users/manage-llm-providers.md).
 
 ## List the providers and models
 
@@ -55,7 +55,7 @@ PUT /api/v1/llm/credentials
 
 The response, `200 OK`, is your credentials, without the key, which ODM never returns. Saving replaces any credentials saved before. ODM first looks the model up at the provider with the key, which costs no tokens, and saves nothing unless the provider has it.
 
-`apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays, and is checked with the new model. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown or disabled provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`. So are credentials whose provider refuses the key, does not have the model for it, or does not answer as an LLM provider: the message says which. The last two can also mean a wrong `baseUrl`.
+`apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays, and is checked with the new model. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown or disabled provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`. So are credentials whose provider refuses the key, does not have the model for it, or does not answer as an LLM provider: the message says which.
 
 What you save applies to the next step you ask for that calls the LLM, in the runs already open too.
 
@@ -100,7 +100,8 @@ POST /api/v1/llm/providers
   "name": "My provider",
   "api": "OPENAI",
   "baseUrl": "https://llm.example.com",
-  "models": ["model-a", "model-b"]
+  "models": ["model-a", "model-b"],
+  "apiKey": "<a key for the provider>"
 }
 ```
 
@@ -108,12 +109,17 @@ POST /api/v1/llm/providers
 - `api` is the API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Only `OPENAI` can take a study through every stage: see [Which provider to choose](../../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
 - `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. It receives the API keys of the Curators who choose this provider.
 - `models` lists at least one model, as the provider names it.
+- `apiKey` is any key for the provider, 1 to 1024 printable ASCII characters, without spaces. ODM neither stores nor returns it.
+
+ODM first looks every model up at the provider with the key, `GET <baseUrl>/v1/models/<model>`, which costs no tokens, and adds the provider only if it has them all. Otherwise the request is refused with `400 Bad Request`, and the message says why: the provider refuses the key, does not have a model for it, or does not answer as an LLM provider. The last two can also mean a wrong `baseUrl`.
 
 To change a provider, send the whole provider again, with the same `id` and `baseUrl`:
 
 ```text
 PUT /api/v1/llm/providers/{id}
 ```
+
+Include `apiKey` when you add a model or change `api`: ODM looks up the models you add, or all of them for another `api`, as when you add a provider, and changes nothing if that fails. Other changes need no key.
 
 Another `baseUrl` is refused with `400 Bad Request`, so that the keys Curators saved for the provider go to no other address. For another URL, disable the provider and add a new one under another `id`.
 

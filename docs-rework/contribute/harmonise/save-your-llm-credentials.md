@@ -24,7 +24,7 @@ To take a study through every stage, choose such a provider, `openai` for exampl
 ## Save your credentials
 
 1. Click your username or email address in the top-right corner and select **Profile**.
-2. Scroll to the last section, **LLM credentials for Harmonise**.
+2. Scroll to the last section, **LLM credentials**.
 3. Choose a **Provider**, then one of its models in **Model**.
 4. Paste your key for that provider into **API key**.
 5. Click **Save**. The section reads *Key saved on* and the date.
@@ -64,7 +64,7 @@ A failed step says why in a sentence, with the provider's answer, and links to y
 | --- | --- |
 | The provider refused your key. | Check the key with your provider, and save it again. |
 | The provider does not know your model, or your key may not use it. | Choose a model your key may use, and save. |
-| The provider did not answer. | Try again later. If it persists, ask your administrator whether the provider's base URL is right and ODM can reach it. |
+| The provider did not answer. | Try again later. If it persists, ask your administrator whether ODM can reach the provider. |
 | No usable credentials were saved when the step was asked for. | Save your credentials. |
 
 A step can also fail for another reason, such as an answer from the provider that ODM does not expect. Its message then says why.
