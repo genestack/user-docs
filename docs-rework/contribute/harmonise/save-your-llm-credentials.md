@@ -5,7 +5,7 @@ tab: contribute
 
 # How to save your LLM credentials
 
-Harmonise runs call a large language model (LLM) with your own API key. This guide explains how to save your credentials, a provider, a model and your key, on your Profile page, how to change them, and how to check that the provider accepts your key. You cannot start a run until you have saved credentials that ODM can use.
+Harmonise runs call a large language model (LLM) with your own API key. This guide explains how to save your credentials, a provider, a model and your key, on your Profile page, how to change them, and what to do when the provider does not accept your key. You cannot start a run until you have saved credentials that ODM can use.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ To take a study through every stage, choose such a provider, `openai` for exampl
 4. Paste your key for that provider into **API key**.
 5. Click **Save**. The section reads *Key saved on* and the date.
 
-ODM never shows your key again once it is saved, and it makes no call to the provider when you save: a key the provider would refuse is saved all the same. To find out whether the provider accepts it, check it with a run (see [Check your key](#check-your-key)).
+ODM never shows your key again once it is saved. When you save, ODM first looks your model up at the provider with your key, which costs no tokens. If that fails, nothing is saved, and the section says why (see [Check your key](#check-your-key)).
 
 A key is 1 to 1024 printable ASCII characters, without spaces.
 
@@ -56,15 +56,15 @@ Until you choose again and save, or the provider is enabled again, you cannot st
 
 ## Check your key
 
-Saving your credentials does not tell you whether the provider accepts your key. The run page has no button for it. The provider answers when a run first calls it, and a step that fails on the key says why. Through the API, a run can also check the key before any step: see [Run Harmonise via the API](../../odm-api/contribute/harmonise/how-to-run-harmonise-via-the-api.md#step-4-ask-the-run-for-steps).
+ODM checks your key when you save it, but the key can stop working later, for example once it is revoked or expires. A step that then fails on the key says why. Through the API, a run can also check the key before any step: see [Run Harmonise via the API](../../odm-api/contribute/harmonise/how-to-run-harmonise-via-the-api.md#step-4-ask-the-run-for-steps).
 
-A failed step says why in a sentence, with the provider's answer, and links to your Profile page when saving new credentials can fix it. The most common causes:
+A failed step says why in a sentence, with the provider's answer, and links to your Profile page when saving new credentials can fix it. The most common causes, the first three for a failed save too:
 
 | Meaning | What to do |
 | --- | --- |
 | The provider refused your key. | Check the key with your provider, and save it again. |
 | The provider does not know your model, or your key may not use it. | Choose a model your key may use, and save. |
-| The provider did not answer. | Try again later. If it persists, ask your administrator whether ODM can reach the provider. |
+| The provider did not answer. | Try again later. If it persists, ask your administrator whether the provider's base URL is right and ODM can reach it. |
 | No usable credentials were saved when the step was asked for. | Save your credentials. |
 
 A step can also fail for another reason, such as an answer from the provider that ODM does not expect, or a provider address it cannot call. Its message then says why.

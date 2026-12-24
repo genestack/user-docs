@@ -40,7 +40,7 @@ Changes take effect immediately, but the user may need to refresh their session 
 >
 > **Note:** the **Audit Log Administrator** role lets its holder search and review audit events across the platform through the API. It grants no access to study content, metadata, or files. It is never assigned automatically to any account, and only an **Organisation Administrator** can assign it. See [About audit logs](../../odm-api/admin/audit/about-audit-logs.md).
 >
-> **Note:** the **LLM Providers Administrator** role lets its holder add, edit and disable the LLM providers users choose from for their Harmonise runs, and set their models. It grants no access to study content, metadata, or files. Assign it sparingly, and to users who do not start Harmonise runs: a provider's base URL is where Curators' runs send their API keys, and a run acts with its Curator's full identity. See [Manage LLM providers](manage-llm-providers.md).
+> **Note:** the **LLM Providers Administrator** role lets its holder add, edit and disable the LLM providers users choose from for their Harmonise runs, and set their models. It grants no access to study content, metadata, or files. Assign it sparingly, and to users who do not start Harmonise runs: a provider's base URL receives the API keys of the Curators who choose it, and a run acts with its Curator's full identity. See [Manage LLM providers](manage-llm-providers.md).
 >
 > **Note:** assigning the **Organisation Administrator** role is significant because it allows the recipient to assign roles to other users. Assign it sparingly, and only to users who need to perform admin tasks.
 

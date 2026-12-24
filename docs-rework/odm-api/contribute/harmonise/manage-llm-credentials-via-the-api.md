@@ -53,9 +53,9 @@ PUT /api/v1/llm/credentials
 }
 ```
 
-The response, `200 OK`, is your credentials, without the key, which ODM never returns. Saving replaces any credentials saved before, and makes no call to the provider: to find out whether it accepts the key, have a run check it (`POST /api/v1/harmonisation/runs/{id}/check-llm`; see [How to run Harmonise via the API](how-to-run-harmonise-via-the-api.md#step-4-ask-the-run-for-steps)).
+The response, `200 OK`, is your credentials, without the key, which ODM never returns. Saving replaces any credentials saved before. ODM first looks the model up at the provider with the key, which costs no tokens, and saves nothing unless the provider has it. To check the key again later, have a run do it (`POST /api/v1/harmonisation/runs/{id}/check-llm`; see [How to run Harmonise via the API](how-to-run-harmonise-via-the-api.md#step-4-ask-the-run-for-steps)).
 
-`apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown or disabled provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`.
+`apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays, and is checked with the new model. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown or disabled provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`. So are credentials whose provider refuses the key, does not have the model for it, or does not answer as an LLM provider: the message says which. The last two can also mean a wrong `baseUrl`.
 
 What you save applies to the next step you ask for that calls the LLM, in the runs already open too.
 
@@ -106,7 +106,7 @@ POST /api/v1/llm/providers
 
 - `id` is fixed once the provider is added: lowercase letters, digits and hyphens, at most 64 characters. An `id` in use, even by a disabled provider, is refused with `409 Conflict`.
 - `api` is the API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Only `OPENAI` can take a study through every stage: see [Which provider to choose](../../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
-- `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. Every run of a Curator who chooses this provider sends their key there.
+- `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. It receives the API keys of the Curators who choose this provider.
 - `models` lists at least one model, as the provider names it.
 
 To change a provider, send the whole provider again, with the same `id` and `baseUrl`:

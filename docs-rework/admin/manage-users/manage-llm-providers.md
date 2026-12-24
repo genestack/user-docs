@@ -13,7 +13,7 @@ Managing LLM providers takes the **LLM Providers Administrator** role, whose des
 
 Users get it like any other role, from a user with the **Organisation Administrator** role; see [Assign and remove roles](assign-and-remove-roles.md).
 
-Assign it sparingly, and to users who do not start Harmonise runs themselves. A provider's base URL is where every run of a Curator who chooses that provider sends their API key, and a run acts in ODM with the full identity of the Curator who started it: a run of a Curator who holds the role could add a provider too, and collect the keys of the Curators who choose it.
+Assign it sparingly, and to users who do not start Harmonise runs themselves. A provider's base URL receives the API key of every Curator who chooses that provider, when they save it and from their runs, and a run acts in ODM with the full identity of the Curator who started it: a run of a Curator who holds the role could add a provider too, and collect the keys of the Curators who choose it.
 
 ## The default provider
 
@@ -42,7 +42,7 @@ Click the three-line menu at the top left of the Dashboard and select **LLM Prov
     - **Models**: one per line, as the provider names them.
 3. Click **Add**.
 
-Curators can choose the provider and its models on their Profile page at once.
+Curators can choose the provider and its models on their Profile page at once. ODM does not call the provider when you add it: a wrong base URL or model shows only when a Curator saves a key for it.
 
 ## Edit a provider
 
