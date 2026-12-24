@@ -14,7 +14,7 @@ This guide explains how to take a study through a Harmonise run in three stages:
 - The study's raw files in a folder of the S3 storage your ODM instance is set up with.
 - A run started on the study's folder. See [Start and finish a run](start-and-finish-a-run.md#start-a-run).
 
-The run takes one stage at a time: while an attempt is in progress, the run takes no other until it ends. Each attempt can take several minutes, as the run calls the LLM many times.
+The run takes one stage at a time: while an attempt is in progress, the run takes no other until it ends. Each attempt can take from seconds to several minutes, as the run calls the LLM many times.
 
 ## The run page
 
@@ -38,7 +38,7 @@ When you start a run with **New run**, you name the study's bucket and folder, a
 
 Read stores the blocks of every file, then draws the study's entity schema from them.
 
-1. Wait for the attempt, `extract-1`. If it failed, the **Extract** form returns with the bucket and the folder filled in: correct them, then click **Extract**.
+1. Wait for the attempt, `extract-1`. If it failed, the **Extract** form opens with the bucket and the folder filled in: correct them, then click **Extract**.
 2. Once the attempt has succeeded, the **Read** card shows how many files the folder has, and how many were read, failed, or have no reader for their format.
 
 If every file failed, the attempt fails and the run page shows why. Start the extraction again.
@@ -70,7 +70,7 @@ Check the files in **Source data** and the entities and their links in **Entity 
 
 ## Transform
 
-Transform writes the package for the template from the entity schema, in three parts: the study, the samples and the measurements. A part that fails is reported, and the others still write their files. The package has these files:
+Transform writes the package for the template from the entity schema, in three parts: the study, the samples and the measurements. A part that fails is reported, and the others still write their files, but the measurements need the samples. The package has these files:
 
 | File | What it holds |
 | --- | --- |

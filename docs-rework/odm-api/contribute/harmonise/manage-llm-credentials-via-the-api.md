@@ -5,7 +5,7 @@ tab: odm-api
 
 # How to manage LLM credentials via the API
 
-Harmonise runs call a large language model (LLM) with the credentials of the Curator who started them: a provider, a model and their own API key. This guide covers saving, reading and deleting your credentials through the LLM API and, for LLM Providers Administrators, managing the providers and models Curators choose from.
+Harmonise runs call a large language model (LLM) with the credentials of the user who started them: a provider, a model and their own API key. This guide covers saving, reading and deleting your credentials through the LLM API and, for LLM Providers Administrators, managing the providers and models users choose from.
 
 For how runs use credentials, see [About the Harmonisation API](about-the-harmonisation-api.md). For every field, see the [Harmonisation API reference](harmonisation-api-reference.md#llm-credentials).
 
@@ -107,7 +107,7 @@ POST /api/v1/llm/providers
 
 - `id` is fixed once the provider is added: lowercase letters, digits and hyphens, at most 64 characters. An `id` in use, even by a disabled provider, is refused with `409 Conflict`.
 - `api` is the API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Only `OPENAI` can take a study through every stage: see [Which provider to choose](../../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
-- `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. It receives the API keys of the Curators who choose this provider.
+- `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. It receives the API keys of the users who choose this provider.
 - `models` lists at least one model, as the provider names it.
 - `apiKey` is any key for the provider, 1 to 1024 printable ASCII characters, without spaces. ODM neither stores nor returns it.
 
@@ -121,11 +121,11 @@ PUT /api/v1/llm/providers/{id}
 
 Include `apiKey` when you add a model or change `api`: ODM looks up the models you add, or all of them for another `api`, as when you add a provider, and changes nothing if that fails. Other changes need no key.
 
-Another `baseUrl` is refused with `400 Bad Request`, so that the keys Curators saved for the provider go to no other address. For another URL, disable the provider and add a new one under another `id`.
+Another `baseUrl` is refused with `400 Bad Request`, so that the keys users saved for the provider go to no other address. For another URL, disable the provider and add a new one under another `id`.
 
-A provider cannot be deleted, only disabled: send it with `"enabled": false`. Curators cannot choose a disabled provider, and runs cannot use it. To enable it again, send it with `"enabled": true`. A `PUT` without `enabled` enables the provider too: include `"enabled": false` in every change to a provider that is to stay disabled.
+A provider cannot be deleted, only disabled: send it with `"enabled": false`. Users cannot choose a disabled provider, and runs cannot use it. To enable it again, send it with `"enabled": true`. A `PUT` without `enabled` enables the provider too: include `"enabled": false` in every change to a provider that is to stay disabled.
 
-Curators who chose a provider you disable, or a model you no longer list, keep their credentials, which then read `PROVIDER_DISABLED` or `MODEL_REMOVED`, and cannot start runs until they choose again, or you enable the provider again. Until then, their open runs go on as if they had none saved: see [Credentials are taken when each step is asked for](about-the-harmonisation-api.md#credentials-are-taken-when-each-step-is-asked-for).
+Users who chose a provider you disable, or a model you no longer list, keep their credentials, which then read `PROVIDER_DISABLED` or `MODEL_REMOVED`, and cannot start runs until they choose again, or you enable the provider again. Until then, their open runs go on as if they had none saved: see [Credentials are taken when each step is asked for](about-the-harmonisation-api.md#credentials-are-taken-when-each-step-is-asked-for).
 
 ## Related
 

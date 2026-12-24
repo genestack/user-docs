@@ -11,22 +11,24 @@ Times are ISO 8601, in UTC.
 
 ## Endpoints
 
+Harmonise users are the members of the **Curator** group.
+
 | Method and path | Who | Does | Returns |
 | --- | --- | --- | --- |
-| `GET /api/v1/harmonisation/runs` | Curators | Lists the runs you started, newest first, those that are over included | `200`, runs without the files their steps stored |
-| `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder its body names, if your LLM credentials work | `201`, the run |
-| `GET /api/v1/harmonisation/runs/{id}` | Curators | Reads a run you started | `200`, the run |
-| `POST /api/v1/harmonisation/runs/{id}/extract` | Curators | Starts an `extract` step, Read: the first extraction again after it failed, or a rerun of the latest one with comments | `201`, the step |
-| `POST /api/v1/harmonisation/runs/{id}/transform` | Curators | Starts a `transform` step: approves the latest extraction, or reruns the latest transformation with comments | `201`, the step |
-| `POST /api/v1/harmonisation/runs/{id}/export` | Curators | Starts an `export` step, Import: approves the latest transformation | `201`, the step |
-| `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/review` | Curators | Reads the review payload of an `extract` or a `transform` step | `200`, the [review](#review) |
-| `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/entity-schema` | Curators | Reads the entity schema page of an `extract` step | `200`, the [entity schema page](#entity-schema-page), `text/html` |
-| `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` | Curators | Downloads a file an `extract` or a `transform` step of the run stored, also once the run is over | `200`, the [file](#stored-files), `application/octet-stream` |
-| `POST /api/v1/harmonisation/runs/{id}/finish` | Curators | Finishes a run. ODM also finishes a run once its export succeeded | `200`, the run |
-| `GET /api/v1/llm/credentials` | Curators | Reads your credentials, without the key | `200`, the credentials |
-| `PUT /api/v1/llm/credentials` | Curators | Saves your credentials, replacing any saved before | `200`, the credentials |
-| `DELETE /api/v1/llm/credentials` | Curators | Deletes your credentials | `204` |
-| `GET /api/v1/llm/providers` | Curators and LLM Providers Administrators | Lists the providers, disabled ones included, ordered by name | `200`, providers |
+| `GET /api/v1/harmonisation/runs` | Harmonise users | Lists the runs you started, newest first, those that are over included | `200`, runs without the files their steps stored |
+| `POST /api/v1/harmonisation/runs` | Harmonise users | Starts a run on the folder its body names, if your LLM credentials work | `201`, the run |
+| `GET /api/v1/harmonisation/runs/{id}` | Harmonise users | Reads a run you started | `200`, the run |
+| `POST /api/v1/harmonisation/runs/{id}/extract` | Harmonise users | Starts an `extract` step, Read: the first extraction again after it failed, or a rerun of the latest one with comments | `201`, the step |
+| `POST /api/v1/harmonisation/runs/{id}/transform` | Harmonise users | Starts a `transform` step: approves the latest extraction, or reruns the latest transformation with comments | `201`, the step |
+| `POST /api/v1/harmonisation/runs/{id}/export` | Harmonise users | Starts an `export` step, Import: approves the latest transformation | `201`, the step |
+| `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/review` | Harmonise users | Reads the review payload of an `extract` or a `transform` step | `200`, the [review](#review) |
+| `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/entity-schema` | Harmonise users | Reads the entity schema page of an `extract` step | `200`, the [entity schema page](#entity-schema-page), `text/html` |
+| `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` | Harmonise users | Downloads a file an `extract` or a `transform` step of the run stored, also once the run is over | `200`, the [file](#stored-files), `application/octet-stream` |
+| `POST /api/v1/harmonisation/runs/{id}/finish` | Harmonise users | Finishes a run. ODM also finishes a run once its export succeeded | `200`, the run |
+| `GET /api/v1/llm/credentials` | Harmonise users | Reads your credentials, without the key | `200`, the credentials |
+| `PUT /api/v1/llm/credentials` | Harmonise users | Saves your credentials, replacing any saved before | `200`, the credentials |
+| `DELETE /api/v1/llm/credentials` | Harmonise users | Deletes your credentials | `204` |
+| `GET /api/v1/llm/providers` | Harmonise users and LLM Providers Administrators | Lists the providers, disabled ones included, ordered by name | `200`, providers |
 | `POST /api/v1/llm/providers` | LLM Providers Administrators | Adds a provider | `201`, the provider |
 | `PUT /api/v1/llm/providers/{id}` | LLM Providers Administrators | Replaces a provider's name, API and models, and enables or disables it | `200`, the provider |
 
@@ -38,7 +40,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | --- | --- |
 | `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; a first extraction without `path`, or with a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
-| `403 Forbidden` | Not a Curator, or, to change providers, not an LLM Providers Administrator. |
+| `403 Forbidden` | Not a Harmonise user, or, to change providers, not an LLM Providers Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
 | `409 Conflict` | Starting a run without usable LLM credentials, or with ones whose provider refuses the key, does not have the model, or does not answer; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use, even by a disabled provider. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A file download also needs ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
@@ -49,7 +51,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | --- | --- |
 | `id` | The run's number: 1, 2, 3, … in the order runs start, across the instance. A start that failed may leave a gap. |
 | `status` | One of the [run statuses](#run-statuses). |
-| `startedBy` | Email of the Curator who started the run, the only user who sees and steers it. |
+| `startedBy` | Email of the user who started the run, the only one who sees and steers it. |
 | `createdAt` | When the run started. |
 | `readyAt` | When the run's processing environment became ready. |
 | `finishedAt` | When ODM ended the run; set once it is `FINISHED` or `FAILED`. |
@@ -58,7 +60,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run's processing environment is ready. A first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. |
 | `connected` | Whether the run's processing environment answered this request. While it does not, the run is shown as ODM last stored it, and takes no step. `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
-| `study` | The study the run harmonises, its `title` and its `tags`, as the run read them from a step's review payload. Absent until an `extract` step whose entity schema has a `title` has ended. |
+| `study` | The study the run harmonises, its `title` and its `tags`, as the run read them from a step's review payload. Absent until a step has named one. |
 
 ODM sets `study` from two sources:
 
@@ -152,10 +154,10 @@ ODM keeps the feedback with the step, and the run does not use it: an `extract` 
 | `LLM_KEY_REJECTED` | The provider refused the key. |
 | `LLM_MODEL_UNAVAILABLE` | The provider does not know the model, or the key may not use it. |
 | `LLM_UNREACHABLE` | No answer from the provider. |
-| `LLM_KEY_MISSING` | The run's Curator had no usable credentials when the step was asked for. |
+| `LLM_KEY_MISSING` | The run's user had no usable credentials when the step was asked for. |
 | `LLM_API_UNSUPPORTED` | The step needs an API the provider does not speak: `transform` needs `OPENAI`. |
 
-Each step that calls the LLM takes its Curator's credentials as they are when it is asked for: a key saved since applies to the next such step.
+Each step that calls the LLM takes its user's credentials as they are when it is asked for: a key saved since applies to the next such step.
 
 ## Review
 
@@ -200,7 +202,7 @@ A `transformation` payload has the following fields:
 | `version` | `2`. |
 | `template_id` | The template the package is for, for example `public_studies`. |
 | `files` | Every file of the package, `study.tsv` and `samples.tsv` first: its `name`, its `entity`, `study`, `samples`, `libraries`, `preparations`, `data`, `metadata` or `other`, `imported`, `true` for the files the `export` step imports into ODM and `false` for those it does not import, its `size` in bytes, `row_count` and `column_count`, and a preview: the first 200 `columns` and the first 50 `rows`, each cell cut to 200 characters. |
-| `errors` | Each part of Transform that failed, its `path`, `study`, `samples` or `measurements`, and its `message`. The other parts still wrote their files. |
+| `errors` | Each part of Transform that failed, its `path`, `study`, `samples` or `measurements`, and its `message`. The other parts still wrote their files, except the measurements when the samples failed. |
 | `dropped` | Each column of the source data the package leaves out: its `block`, its `column` and the `reason`. |
 | `measurements` | Each measurement entity of the entity schema, linked or not: its id, `measurement`, its ODM `data_class`, `written`, `true` when its data file is in the package, that `file`, `data_<name>.tsv`, and the `reason` it was written or skipped. |
 | `issues` | What Transform left open: each issue's `path`, `study`, `samples` or `measurements`, and its `description`. |
@@ -261,10 +263,10 @@ What `PUT` takes:
 | Field | Description |
 | --- | --- |
 | `id` | Chosen when the provider is added, and fixed after: lowercase letters, digits and hyphens, at most 64 characters. |
-| `name` | The name Curators see, at most 128 characters. |
+| `name` | The name users see, at most 128 characters. |
 | `api` | The API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. |
 | `baseUrl` | The root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. Fixed once the provider is added: a `PUT` with another is refused with `400 Bad Request`. |
 | `models` | At least one model, as the provider names them, in printable ASCII without spaces. Returned sorted. |
-| `enabled` | Whether Curators can choose the provider, and runs use it. `true` when a request leaves it out, also in `PUT`. |
+| `enabled` | Whether users can choose the provider, and runs use it. `true` when a request leaves it out, also in `PUT`. |
 | `apiKey` | Only in requests: ODM neither stores nor returns it. A key for the provider, with which ODM looks its models up: 1 to 1024 printable ASCII characters, without spaces. Required to add a provider, and in a `PUT` that adds a model or changes `api`; ignored in any other. |
 | `updatedAt` | Read-only. When the provider was last added or changed. |

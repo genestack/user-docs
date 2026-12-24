@@ -12,11 +12,11 @@ Harmonise prepares the raw files of a study for ODM with the help of a large lan
 
 ## Runs
 
-A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run waits for your instructions. It takes them one at a time: an instruction you give while another is in progress is refused. Each instruction is a step of the run, and the run page lists them with their results.
+A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run reads the study's folder, then waits for your instructions. It takes them one at a time: an instruction you give while another is in progress is refused. Each instruction is a step of the run, and the run page shows the latest result of each stage.
 
 A run stays open until it is finished: ODM finishes it once its import succeeded, and you finish it with **Cancel run**. A step, once started, runs to its end, and finishing a run waits for it. The Harmonise page lists a run finished without an import as **Cancelled**; see [Find a run again](start-and-finish-a-run.md#find-a-run-again). For the states a run goes through, see [Run lifecycle](run-lifecycle.md).
 
-Runs are numbered 1, 2, 3, … in the order they start, across your ODM instance, and named by their number, for example *Run 42*. A run is yours: only the Curator who started it sees it and steers it.
+Runs are numbered 1, 2, 3, … in the order they start, across your ODM instance, and named by their number, for example *Run 42*. A run is yours: only you see it and steer it.
 
 ## Stages, attempts and review
 
@@ -55,7 +55,7 @@ You cannot start a run until you have saved credentials that ODM can use. Each s
 
 ## Runs are kept
 
-A run is never deleted. ODM keeps its record for good: its status and times, the steps you asked for and their results, every attempt with what you reviewed and the comments you made, and who asked for what and when. It also keeps the files the run stored: a copy of each file a Read attempt read, and every file of the package a Transform attempt wrote, which you can download from the run page. Once a run is over and its processing environment is gone, its page reads as it did, and the Harmonise page still lists it.
+A run is never deleted. ODM keeps its record for good: its status and times, the steps you asked for and their results, every attempt with what you reviewed and the comments you made, and who started it. It also keeps the files the run stored: a copy of each file a Read attempt read, and every file of the package a Transform attempt wrote, which you can download from the run page. Once a run is over and its processing environment is gone, its page reads as it did, and the Harmonise page still lists it.
 
 The run's own technical log is not shown in ODM: it goes to the logs of the cluster ODM runs on, where your administrator can read it.
 

@@ -41,7 +41,7 @@ The response, `201 Created`, is the new run:
 {
   "id": 42,
   "status": "PENDING",
-  "startedBy": "curator@example.com",
+  "startedBy": "user@example.com",
   "createdAt": "2026-10-24T17:19:08Z",
   "bucket": "bio-test-data",
   "path": "harmonisation-demo/study-1",

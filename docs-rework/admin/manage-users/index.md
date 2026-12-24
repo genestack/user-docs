@@ -39,6 +39,6 @@ This section covers creating and managing user accounts and their roles through 
 
     ---
 
-    Set up the LLM providers and models Curators choose from for Harmonise.
+    Set up the LLM providers and models users choose from for Harmonise.
 
 </div>

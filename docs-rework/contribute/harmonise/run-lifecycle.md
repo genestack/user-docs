@@ -5,7 +5,7 @@ tab: contribute
 
 # Run lifecycle
 
-A Harmonise run goes through a fixed set of states, from when you start it to when it is over. The run page shows the current one as its **Status**, with the times it was **Created**, **Ready** and **Finished**. This page explains each state so that you can tell what a run is doing and why it ended as it did. The Harmonise page's list of runs shows a status of its own, read from these states and the run's steps: see [Find a run again](start-and-finish-a-run.md#find-a-run-again).
+A Harmonise run goes through a fixed set of states, from when you start it to when it is over. The run page shows when it was created and finished. This page explains each state so that you can tell what a run is doing and why it ended as it did. The run page and the Harmonise page's list of runs show a status of their own, read from these states and the run's steps: see [Find a run again](start-and-finish-a-run.md#find-a-run-again).
 
 For what a run is, see [About Harmonise](about-harmonise.md).
 
@@ -44,11 +44,11 @@ stateDiagram-v2
 
 ## Starting: PENDING
 
-A new run is `PENDING` while ODM sets up its processing environment and until the run has started its first Read. Steps are refused until then. While the run waits, its status says why, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating` while the environment starts. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it, and let your administrator know.
+A new run is `PENDING` while ODM sets up its processing environment and until the run has started its first Read. Steps are refused until then. While the run waits, the run page says why, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating` while the environment starts. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it, and let your administrator know.
 
 ## Working: READY and RUNNING
 
-The run is `RUNNING` while it takes a step, its first Read to start with, and `READY` while it waits for one. It takes one step at a time. Each step is listed on the run page with its own status:
+The run is `RUNNING` while it takes a step, its first Read to start with, and `READY` while it waits for one. It takes one step at a time. Each step has a status of its own:
 
 | Step status | Meaning |
 | --- | --- |
@@ -68,7 +68,7 @@ Each run has storage of its own for the files it works on, of a size your admini
 
 ## Finishing: FINISHING and FINISHED
 
-Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its import succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, then the run shuts down, which the run page lists as its last step, `shutdown`. Once its processing environment has stopped and been removed, the run is `FINISHED`. Finishing a run again, or a run that is over, changes nothing.
+Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its import succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, then the run shuts down, its last step, `shutdown`. Once its processing environment has stopped and been removed, the run is `FINISHED`. Finishing a run again, or a run that is over, changes nothing.
 
 A run you finish while its processing environment is still being set up has nothing to shut down: the run is `FINISHED` at once, with the reason `Finished before its Pod was ready`, and its processing environment is removed.
 
