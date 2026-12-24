@@ -21,7 +21,7 @@ Every ODM instance starts with one provider, which you can edit or disable like 
 
 | Id | Name | API | Base URL | Models |
 | --- | --- | --- | --- | --- |
-| `openai` | OpenAI | OpenAI or compatible | `https://api.openai.com` | `gpt-6-astra`, `gpt-6.2-sol` |
+| `openai` | OpenAI | OpenAI or compatible | `https://api.openai.com` | `gpt-6-astra`, `gpt-6-luna`, `gpt-6.2-sol` |
 
 ## Prerequisites
 
