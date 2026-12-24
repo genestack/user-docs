@@ -60,7 +60,7 @@ Curators who chose it keep their credentials, but cannot start a run until they 
 
 To enable the provider again, tick **Show disabled** and click **Enable** in its row. The credentials Curators still have for it work again.
 
-A change here applies to runs that have already started too, from their next step that calls the LLM: each such step takes its Curator's provider and model as they are when it is asked for. Until a Curator whose provider is disabled, or whose model you removed, chooses another, Transform and the LLM check fail in their open runs, and Read plans by file names only.
+A change here applies to runs that have already started too, from their next step that calls the LLM: each such step takes its Curator's provider and model as they are when it is asked for. Until a Curator whose provider is disabled, or whose model you removed, chooses another, their open runs go on as if they had no credentials saved: see [Delete your credentials](../../contribute/harmonise/save-your-llm-credentials.md#delete-your-credentials).
 
 ## Related
 

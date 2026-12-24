@@ -14,9 +14,8 @@ Times are ISO 8601, in UTC.
 | Method and path | Who | Does | Returns |
 | --- | --- | --- | --- |
 | `GET /api/v1/harmonisation/runs` | Curators | Lists the runs you started, newest first, those that are over included | `200`, runs without the files their steps stored |
-| `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder its body names, if your LLM credentials are usable | `201`, the run |
+| `POST /api/v1/harmonisation/runs` | Curators | Starts a run on the folder its body names, if your LLM credentials work | `201`, the run |
 | `GET /api/v1/harmonisation/runs/{id}` | Curators | Reads a run you started | `200`, the run |
-| `POST /api/v1/harmonisation/runs/{id}/check-llm` | Curators | Queues a `check-llm` step | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/extract` | Curators | Starts an `extract` step, Read: the first extraction again after it failed, or a rerun of the latest one with comments | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/transform` | Curators | Starts a `transform` step: approves the latest extraction, or reruns the latest transformation with comments | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/export` | Curators | Starts an `export` step, Import: approves the latest transformation | `201`, the step |
@@ -41,7 +40,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Curator, or, to change providers, not an LLM Providers Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
-| `409 Conflict` | Starting a run without usable LLM credentials; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use, even by a disabled provider. |
+| `409 Conflict` | Starting a run without usable LLM credentials, or with ones whose provider refuses the key, does not have the model, or does not answer; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use, even by a disabled provider. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A file download also needs ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
 
 ## Run
@@ -76,7 +75,7 @@ ODM sets `study` from two sources:
 | --- | --- |
 | `PENDING` | The run has started, and its processing environment is being set up, until its first extraction starts. Steps are refused. |
 | `READY` | The run waits for a step. |
-| `RUNNING` | The run is taking a step, or has one queued to start. |
+| `RUNNING` | The run is taking a step. |
 | `FINISHING` | The run was finished, and completes the step in progress before it shuts down. |
 | `FINISHED` | The run shut down after it was finished. Final. |
 | `FAILED` | The run's processing environment stopped or went, reached its time limit, failed to shut down, or reported what ODM does not accept. Final. |
@@ -90,8 +89,8 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 
 | Field | Description |
 | --- | --- |
-| `id` | Unique within the run: `check-llm-1`, `extract-1`, `transform-1`, `export-1`, … and `shutdown`. Each action numbers its steps on its own. `extract-1` is the extraction ODM starts itself, so yours are `extract-2` on. |
-| `action` | `check-llm`, `extract`, `transform`, `export` or `shutdown`. |
+| `id` | Unique within the run: `extract-1`, `transform-1`, `export-1`, … and `shutdown`. Each action numbers its steps on its own. `extract-1` is the extraction ODM starts itself, so yours are `extract-2` on. |
+| `action` | `extract`, `transform`, `export` or `shutdown`. |
 | `status` | One of the [step statuses](#step-statuses). |
 | `startedAt`, `finishedAt` | When the step started and ended. |
 | `error` | Why the step failed. |
@@ -116,7 +115,7 @@ What `POST /api/v1/harmonisation/runs` takes:
 
 ### Phases
 
-`extract`, `transform` and `export` are accepted only when the run is `READY` with no step queued or running, and in this order:
+`extract`, `transform` and `export` are accepted only when the run is `READY`, and in this order:
 
 | Where the run is | Approve | Rerun with `feedback` |
 | --- | --- | --- |
@@ -125,7 +124,7 @@ What `POST /api/v1/harmonisation/runs` takes:
 | A transformation succeeded, no export yet | `POST .../export` | `POST .../transform` with `feedback` on the latest transformation: the UI does not offer it |
 | An export succeeded | No more phases: ODM finishes the run itself | — |
 
-Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. `check-llm` keeps its own rules. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction and template.
+Anything else is refused with `409 Conflict`. A failed export does not count: another can be asked for. An extraction with `feedback` keeps the bucket and path of the attempt it revises unless it gives others, and a blank `path` (`""` or `/`) keeps the revised attempt's folder too; a transformation with `feedback` keeps its extraction and template.
 
 ### Feedback
 
@@ -140,11 +139,11 @@ ODM keeps the feedback with the step, and the run does not use it: an `extract` 
 
 | Status | Meaning |
 | --- | --- |
-| `PENDING` | The step waits for its turn. |
+| `PENDING` | The step has not started yet. |
 | `RUNNING` | The run is taking the step. |
 | `SUCCEEDED` | The step completed. |
 | `FAILED` | The step did not complete, also when the run's processing environment failed while it ran the step. |
-| `SKIPPED` | The step never ran, because the run was finished, or failed, before its turn. |
+| `SKIPPED` | Only for `shutdown`: it never ran, because the run failed first. |
 
 ### LLM failures
 
@@ -246,7 +245,7 @@ What `GET` and `PUT /api/v1/llm/credentials` return. ODM never returns the key.
 | --- | --- |
 | `provider` | Id of the provider. |
 | `model` | The model. |
-| `status` | `USABLE`: runs can start with them. `PROVIDER_DISABLED` or `MODEL_REMOVED`: an LLM Providers Administrator disabled the provider or removed the model since, and no run can start until you choose again, or the provider is enabled again. |
+| `status` | `USABLE`: runs can start with them, if the provider still accepts the key. `PROVIDER_DISABLED` or `MODEL_REMOVED`: an LLM Providers Administrator disabled the provider or removed the model since, and no run can start until you choose again, or the provider is enabled again. |
 | `updatedAt` | When you last saved them. |
 
 What `PUT` takes:

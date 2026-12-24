@@ -12,7 +12,7 @@ Harmonise prepares the raw files of a study for ODM with the help of a large lan
 
 ## Runs
 
-A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run waits for your instructions. It takes them one at a time: an instruction you give while another is in progress is refused, except a check of your LLM key, which waits for its turn. Each instruction is a step of the run, and the run page lists them with their results.
+A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run waits for your instructions. It takes them one at a time: an instruction you give while another is in progress is refused. Each instruction is a step of the run, and the run page lists them with their results.
 
 A run stays open until it is finished: ODM finishes it once its import succeeded, and you finish it with **Cancel run**. A step, once started, runs to its end, and finishing a run waits for it. The Harmonise page lists a run finished without an import as **Cancelled**; see [Find a run again](start-and-finish-a-run.md#find-a-run-again). For the states a run goes through, see [Run lifecycle](run-lifecycle.md).
 

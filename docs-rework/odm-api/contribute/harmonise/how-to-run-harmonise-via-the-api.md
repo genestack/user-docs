@@ -5,7 +5,7 @@ tab: odm-api
 
 # How to run Harmonise via the API
 
-This guide covers the end-to-end steps of a Harmonise run through the ODM API: check your credentials, start a run, wait until it is ready, ask it for steps, take a study through its stages, and finish it.
+This guide covers the end-to-end steps of a Harmonise run through the ODM API: check your credentials, start a run, wait until it is ready, take a study through its stages, and finish it.
 
 For the concepts behind runs, see [About the Harmonisation API](about-the-harmonisation-api.md). For every field of a run, see the [Harmonisation API reference](harmonisation-api-reference.md).
 
@@ -50,7 +50,7 @@ The response, `201 Created`, is the new run:
 }
 ```
 
-Record the `id`: every other call about the run takes it. A start without a body, without `bucket` or `path`, with a blank `bucket` or `path` (`""` or `/`), or with a bucket that is not a valid S3 bucket name, is refused with `400 Bad Request`. If you have no usable credentials, it is refused with `409 Conflict`. In both cases no run is created.
+Record the `id`: every other call about the run takes it. A start without a body, without `bucket` or `path`, with a blank `bucket` or `path` (`""` or `/`), or with a bucket that is not a valid S3 bucket name, is refused with `400 Bad Request`. If your LLM credentials do not work, it is refused with `409 Conflict`. In both cases no run is created.
 
 ## Step 3: Wait until the run is ready
 
@@ -58,34 +58,15 @@ Record the `id`: every other call about the run takes it. A start without a body
 GET /api/v1/harmonisation/runs/{id}
 ```
 
-Poll the run until its `status` is `READY`. Once the run's processing environment is ready, ODM starts the first extraction, `extract-1`, of the run's `bucket` and `path` by itself, and the run is `READY` once that has ended. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 6), and let your administrator know.
+Poll the run until its `status` is `READY`. Once the run's processing environment is ready, ODM starts the first extraction, `extract-1`, of the run's `bucket` and `path` by itself, and the run is `READY` once that has ended. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 5), and let your administrator know.
 
-## Step 4: Ask the run for steps
+## Step 4: Take a study through the stages
 
-A `READY` or `RUNNING` run takes steps, one at a time. Each request returns its step, `201 Created`. While a step runs, a check of your LLM key waits for its turn. A run that cannot take a step, because it is not ready yet or is already finishing or over, refuses it with `409 Conflict`. While the run's processing environment does not answer, the request fails with `503 Service Unavailable`: once the run is `connected` again, ask again if its `steps` do not list the step.
+A run takes a study through three stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`: see [Stages, attempts and review](../../../contribute/harmonise/about-harmonise.md#stages-attempts-and-review). A request for a stage returns its step, `201 Created`. A stage is accepted only when the run is `READY`, and starts at once; otherwise it is refused with `409 Conflict`. So is a stage that another request got ahead of, with `took another step meanwhile`: ask again. While the run's processing environment does not answer, the request fails with `503 Service Unavailable`: once the run is `connected` again, ask again if its `steps` do not list the step.
 
-!!! note
-    The stages of a run do not wait: they are refused while a step runs. See [Step 5](#step-5-take-a-study-through-the-stages) and the [Harmonisation API reference](harmonisation-api-reference.md#steps).
+Poll the run (`GET /api/v1/harmonisation/runs/{id}`) until it is `READY` before each request. Its `steps` array lists every step you asked for, in order, each with its own `status`. A failed step carries an `error`, and, for a step that called the LLM, a `failure` naming the cause where it is known. A failed step does not end the run.
 
-To have the run check your LLM key with the provider:
-
-```text
-POST /api/v1/harmonisation/runs/{id}/check-llm
-```
-
-```json
-{
-  "id": "check-llm-1",
-  "action": "check-llm",
-  "status": "PENDING"
-}
-```
-
-Poll the run (`GET /api/v1/harmonisation/runs/{id}`) to follow its steps: its `steps` array lists every step you asked for, in order, each with its own `status`. A failed step carries an `error`, and, for a step that called the LLM, a `failure` naming the cause where it is known. A failed step does not end the run.
-
-## Step 5: Take a study through the stages
-
-A run takes a study through three stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`: see [Stages, attempts and review](../../../contribute/harmonise/about-harmonise.md#stages-attempts-and-review). A stage is accepted only when the run is `READY` with no step queued or running, and starts at once; otherwise it is refused with `409 Conflict`. So is a stage that another request got ahead of, with `took another step meanwhile`: ask again. Poll the run until it is `READY` before each request. Use LLM credentials for a provider whose `api` is `OPENAI`: with another provider, `extract` fails on xlsx, docx and PDF files and draws no entity schema, and `transform` fails.
+Use LLM credentials for a provider whose `api` is `OPENAI`: with another provider, `extract` fails on xlsx, docx and PDF files and draws no entity schema, and `transform` fails.
 
 1. Wait for the first extraction. ODM starts `extract-1` itself, so you send no request. Once it has `SUCCEEDED`, the step carries `reviewKind` `extraction` and `review` `AWAITING`. If it `FAILED`, extract again with a `path`, and a `bucket` if it is not the run's:
 
@@ -170,17 +151,17 @@ A run takes a study through three stages, Read, Transform and Import, as the ste
 
 Once a transform step has succeeded, the run takes no more extract steps, and once an export has succeeded, no more transform steps and no second export (only a successful export counts): such requests are refused with `409 Conflict`. So is a request without `feedback` for a phase that has succeeded already, and `feedback` naming an attempt that is not the latest successful one of its phase. To extract a study again, start a new run.
 
-## Step 6: Finish the run, if it is still open
+## Step 5: Finish the run, if it is still open
 
 ```text
 POST /api/v1/harmonisation/runs/{id}/finish
 ```
 
-The response, `200 OK`, is the run, now `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down. A run whose export succeeded needs no call: ODM finishes it. Finish any other run you are done with, and poll it until its `status` is `FINISHED`, with `finishedAt` and `exitCode` set. A run whose processing environment was not ready yet is `FINISHED` at once. While the run's processing environment does not answer, the request fails with `503 Service Unavailable`: ask again.
+The response, `200 OK`, is the run, now `FINISHING`: the step in progress runs to its end, then the run shuts down. A run whose export succeeded needs no call: ODM finishes it. Finish any other run you are done with, and poll it until its `status` is `FINISHED`, with `finishedAt` and `exitCode` set. A run whose processing environment was not ready yet is `FINISHED` at once. While the run's processing environment does not answer, the request fails with `503 Service Unavailable`: ask again.
 
 Finishing is the only call that ends a run, and the UI's **Cancel run** button makes it. Finishing a run again, or a run that is over, returns it unchanged.
 
-## Step 7: Read your runs later
+## Step 6: Read your runs later
 
 ```text
 GET /api/v1/harmonisation/runs

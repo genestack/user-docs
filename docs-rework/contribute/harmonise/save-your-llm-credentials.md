@@ -43,7 +43,7 @@ What you save applies to the next step you ask for that calls the LLM, in the ru
 
 ## Delete your credentials
 
-Click **Delete** in the section and confirm. You cannot start a run until you save credentials again. Until then, in your open runs, Transform fails, and Read plans by file names only.
+Click **Delete** in the section and confirm. You cannot start a run until you save credentials again. Until then, in your open runs, Transform fails, and Read cannot read xlsx, docx and PDF files or draw the entity schema.
 
 ## When your credentials stop working
 
@@ -52,13 +52,13 @@ An LLM Providers Administrator can disable a provider, or remove one of its mode
 - *Your provider is disabled: choose another*
 - *Your model is no longer offered: choose another*
 
-Until you choose again and save, or the provider is enabled again, you cannot start a run, and in your open runs Transform fails, and Read plans by file names only.
+Until you choose again and save, or the provider is enabled again, it is as if you had none saved: see [Delete your credentials](#delete-your-credentials).
 
 ## Check your key
 
-ODM checks your key when you save it, but the key can stop working later, for example once it is revoked or expires. A step that then fails on the key says why. Through the API, a run can also check the key before any step: see [Run Harmonise via the API](../../odm-api/contribute/harmonise/how-to-run-harmonise-via-the-api.md#step-4-ask-the-run-for-steps).
+ODM checks your key when you save it and when you start a run, but the key can stop working later, for example once it is revoked or expires. A step that then fails on the key says why.
 
-A failed step says why in a sentence, with the provider's answer, and links to your Profile page when saving new credentials can fix it. The most common causes, the first three for a failed save too:
+A failed step says why in a sentence, with the provider's answer, and links to your Profile page when saving new credentials can fix it. The most common causes, the first three for a refused save or start too:
 
 | Meaning | What to do |
 | --- | --- |
@@ -67,11 +67,11 @@ A failed step says why in a sentence, with the provider's answer, and links to y
 | The provider did not answer. | Try again later. If it persists, ask your administrator whether the provider's base URL is right and ODM can reach it. |
 | No usable credentials were saved when the step was asked for. | Save your credentials. |
 
-A step can also fail for another reason, such as an answer from the provider that ODM does not expect, or a provider address it cannot call. Its message then says why.
+A step can also fail for another reason, such as an answer from the provider that ODM does not expect. Its message then says why.
 
 Each step that calls the LLM takes your credentials as they are when it is asked for, so a key you fix applies to the next such step, in the run that found the problem too.
 
-A transformation that calls the LLM fails for the same causes, and says so in the same way. Read fails only when no file of the folder could be read: a file that the LLM could not read is listed as failed, and an entity schema that the LLM could not draw is reported as an error of Read. A transformation also fails when your provider does not use the OpenAI API: see [Which provider to choose](#which-provider-to-choose).
+Read fails only when no file of the folder could be read: a file that the LLM could not read is listed as failed, and an entity schema that the LLM could not draw is reported as an error of Read. A transformation also fails when your provider does not use the OpenAI API: see [Which provider to choose](#which-provider-to-choose).
 
 ## Related
 

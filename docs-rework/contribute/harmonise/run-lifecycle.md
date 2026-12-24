@@ -15,7 +15,7 @@ For what a run is, see [About Harmonise](about-harmonise.md).
 | --- | --- |
 | `PENDING` | The run has started, and its processing environment is being set up, until its first Read starts. It cannot take steps yet. |
 | `READY` | The run is waiting for your next step. |
-| `RUNNING` | The run is taking a step, or has one queued to start. |
+| `RUNNING` | The run is taking a step. |
 | `FINISHING` | The run was finished, by you or by ODM after its import. It completes the step in progress, then shuts down. |
 | `FINISHED` | The run shut down after it was finished. Final. |
 | `FAILED` | The run ended before it could shut down cleanly. Final. |
@@ -27,7 +27,7 @@ stateDiagram-v2
     [*] --> PENDING: Start run
     PENDING --> RUNNING: the first Read starts
     READY --> RUNNING: a step starts
-    RUNNING --> READY: no step left
+    RUNNING --> READY: the step ends
     PENDING --> FINISHED: Cancel run
     PENDING --> FINISHING: Cancel run, environment ready
     READY --> FINISHING: Cancel run
@@ -48,19 +48,19 @@ A new run is `PENDING` while ODM sets up its processing environment and until th
 
 ## Working: READY and RUNNING
 
-The run is `RUNNING` while it takes a step, its first Read to start with, and `READY` while it waits for one. It takes the steps you ask for one at a time, in the order you asked for them. A check of your LLM key you ask for while another step is in progress waits for its turn. Each step is listed on the run page with its own status:
+The run is `RUNNING` while it takes a step, its first Read to start with, and `READY` while it waits for one. It takes one step at a time. Each step is listed on the run page with its own status:
 
 | Step status | Meaning |
 | --- | --- |
-| `PENDING` | The step waits for its turn. |
+| `PENDING` | The step has not started yet. |
 | `RUNNING` | The run is taking the step. |
 | `SUCCEEDED` | The step completed. |
 | `FAILED` | The step did not complete; the run page shows why. |
-| `SKIPPED` | The step never ran, because the run was finished, or failed, before its turn. |
+| `SKIPPED` | Only for `shutdown`: it never ran, because the run failed first. |
 
-A step that fails does not end the run: the run goes on to the next step, or waits for one.
+A step that fails does not end the run: the run waits for the next one.
 
-The stages of a run, Read, Transform and Import (the steps `extract`, `transform` and `export`), do not wait for their turn: the run takes one only when it is `READY`, with no step waiting or in progress, and starts it at once. One you ask for just as the run takes another step is refused: ask for it again. For the stages and their review, see [About Harmonise](about-harmonise.md#stages-attempts-and-review).
+The stages of a run, Read, Transform and Import (the steps `extract`, `transform` and `export`), do not wait for their turn: the run takes one only when it is `READY`, and starts it at once. One you ask for just as the run takes another step is refused: ask for it again. For the stages and their review, see [About Harmonise](about-harmonise.md#stages-attempts-and-review).
 
 While the run's processing environment does not answer ODM, the run page shows the run as ODM last stored it, and a step, or **Cancel run**, is refused: ask for it again later.
 
@@ -68,7 +68,7 @@ Each run has storage of its own for the files it works on, of a size your admini
 
 ## Finishing: FINISHING and FINISHED
 
-Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its import succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down, which the run page lists as its last step, `shutdown`. Once its processing environment has stopped and been removed, the run is `FINISHED`. Finishing a run again, or a run that is over, changes nothing.
+Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its import succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, then the run shuts down, which the run page lists as its last step, `shutdown`. Once its processing environment has stopped and been removed, the run is `FINISHED`. Finishing a run again, or a run that is over, changes nothing.
 
 A run you finish while its processing environment is still being set up has nothing to shut down: the run is `FINISHED` at once, with the reason `Finished before its Pod was ready`, and its processing environment is removed.
 
@@ -81,7 +81,7 @@ A run is `FAILED` when it ends before it can shut down cleanly:
 - its shutdown failed;
 - its processing environment reported something ODM does not accept.
 
-A failed run keeps its record, with the steps it took and their results. Steps it had not started are `SKIPPED`.
+A failed run keeps its record, with the steps it took and their results.
 
 ## Time limit
 

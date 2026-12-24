@@ -53,7 +53,7 @@ PUT /api/v1/llm/credentials
 }
 ```
 
-The response, `200 OK`, is your credentials, without the key, which ODM never returns. Saving replaces any credentials saved before. ODM first looks the model up at the provider with the key, which costs no tokens, and saves nothing unless the provider has it. To check the key again later, have a run do it (`POST /api/v1/harmonisation/runs/{id}/check-llm`; see [How to run Harmonise via the API](how-to-run-harmonise-via-the-api.md#step-4-ask-the-run-for-steps)).
+The response, `200 OK`, is your credentials, without the key, which ODM never returns. Saving replaces any credentials saved before. ODM first looks the model up at the provider with the key, which costs no tokens, and saves nothing unless the provider has it.
 
 `apiKey` is required when you have no credentials saved, or when you change provider. To change only the model, leave `apiKey` out: the saved key stays, and is checked with the new model. A key is 1 to 1024 printable ASCII characters, without spaces. An unknown or disabled provider, a model it does not list, or an invalid or missing key is refused with `400 Bad Request`. So are credentials whose provider refuses the key, does not have the model for it, or does not answer as an LLM provider: the message says which. The last two can also mean a wrong `baseUrl`.
 
@@ -82,7 +82,7 @@ A run can start only while `status` is `USABLE`. `PROVIDER_DISABLED` or `MODEL_R
 DELETE /api/v1/llm/credentials
 ```
 
-Returns `204 No Content`. You cannot start a run until you save credentials again. Until then, in your open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.
+Returns `204 No Content`. You cannot start a run until you save credentials again. For your open runs, see [Credentials are taken when each step is asked for](about-the-harmonisation-api.md#credentials-are-taken-when-each-step-is-asked-for).
 
 ## Manage the providers
 
@@ -119,7 +119,7 @@ Another `baseUrl` is refused with `400 Bad Request`, so that the keys Curators s
 
 A provider cannot be deleted, only disabled: send it with `"enabled": false`. Curators cannot choose a disabled provider, and runs cannot use it. To enable it again, send it with `"enabled": true`. A `PUT` without `enabled` enables the provider too: include `"enabled": false` in every change to a provider that is to stay disabled.
 
-Curators who chose a provider you disable, or a model you no longer list, keep their credentials, which then read `PROVIDER_DISABLED` or `MODEL_REMOVED`, and cannot start runs until they choose again, or you enable the provider again. Until then, in their open runs, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only.
+Curators who chose a provider you disable, or a model you no longer list, keep their credentials, which then read `PROVIDER_DISABLED` or `MODEL_REMOVED`, and cannot start runs until they choose again, or you enable the provider again. Until then, their open runs go on as if they had none saved: see [Credentials are taken when each step is asked for](about-the-harmonisation-api.md#credentials-are-taken-when-each-step-is-asked-for).
 
 ## Related
 

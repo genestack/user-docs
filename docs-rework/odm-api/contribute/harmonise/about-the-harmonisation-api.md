@@ -33,7 +33,7 @@ When ODM starts an `export` step of your run, which imports into ODM, it creates
 
 ## Credentials are taken when each step is asked for
 
-You cannot start a run without LLM credentials that ODM can use: the start is refused with `409 Conflict`, and nothing is created. The steps that use the LLM, `check-llm`, `extract` and `transform`, take your credentials as they are when they are asked for, so credentials you save, change or delete apply to the next such step, in the runs already open too. Until you have usable credentials again, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only. ODM never returns your key: credentials are read back without it.
+You cannot start a run without LLM credentials that work: ODM checks them with their provider, as when you save them. Otherwise the start is refused with `409 Conflict` and the reason, and nothing is created. The steps that use the LLM, `extract` and `transform`, take your credentials as they are when they are asked for, so credentials you save, change or delete apply to the next such step, in the runs already open too. Until you have usable credentials again, `transform` fails with `LLM_KEY_MISSING`, and `extract` reads no xlsx, docx or PDF files and draws no entity schema. ODM never returns your key: credentials are read back without it.
 
 ## Runs are kept
 
