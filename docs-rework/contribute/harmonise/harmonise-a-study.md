@@ -34,7 +34,7 @@ Under the cards, the **Review** panel lists the **Findings** of the stage the ru
 
 ## Read the files
 
-When you start a run with **New run**, you name the study's bucket and folder, and the run reads the folder by itself once it is `READY`. See [Start a run](start-and-finish-a-run.md#start-a-run).
+When you start a run with **New run**, you name the study's bucket and folder, and the run reads the folder by itself once its processing environment is ready. See [Start a run](start-and-finish-a-run.md#start-a-run).
 
 Read stores the blocks of every file, then draws the study's entity schema from them.
 

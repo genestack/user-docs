@@ -58,14 +58,14 @@ Record the `id`: every other call about the run takes it. A start without a body
 GET /api/v1/harmonisation/runs/{id}
 ```
 
-Poll the run until its `status` is `READY`. ODM then queues the first extraction, `extract-1`, of the run's `bucket` and `path` by itself. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 6), and let your administrator know.
+Poll the run until its `status` is `READY`. Once the run's processing environment is ready, ODM starts the first extraction, `extract-1`, of the run's `bucket` and `path` by itself, and the run is `READY` once that has ended. While it is `PENDING`, its `reason` says what it waits for, for example `Unschedulable` for a moment while its storage is set up, then `ContainerCreating`. A run that stays `PENDING` with a reason such as `ErrImagePull` or `Unschedulable` cannot start: finish it (Step 6), and let your administrator know.
 
 ## Step 4: Ask the run for steps
 
-A `READY` or `RUNNING` run takes steps. Each request queues one step after those asked for before and returns it, `201 Created`; the run takes them one at a time. A run that cannot take a step, because it is not ready yet or is already finishing or over, refuses it with `409 Conflict`.
+A `READY` or `RUNNING` run takes steps, one at a time. Each request returns its step, `201 Created`. While a step runs, a check of your LLM key waits for its turn. A run that cannot take a step, because it is not ready yet or is already finishing or over, refuses it with `409 Conflict`. While the run's processing environment does not answer, the request fails with `503 Service Unavailable`: once the run is `connected` again, ask again if its `steps` do not list the step.
 
 !!! note
-    The stages of a run (Step 5) are not queued like this: see [Step 5](#step-5-take-a-study-through-the-stages) and the [Harmonisation API reference](harmonisation-api-reference.md#steps).
+    The stages of a run do not wait: they are refused while a step runs. See [Step 5](#step-5-take-a-study-through-the-stages) and the [Harmonisation API reference](harmonisation-api-reference.md#steps).
 
 To have the run check your LLM key with the provider:
 
@@ -87,7 +87,7 @@ Poll the run (`GET /api/v1/harmonisation/runs/{id}`) to follow its steps: its `s
 
 A run takes a study through three stages, Read, Transform and Import, as the steps `extract`, `transform` and `export`: see [Stages, attempts and review](../../../contribute/harmonise/about-harmonise.md#stages-attempts-and-review). A stage is accepted only when the run is `READY` with no step queued or running, and starts at once; otherwise it is refused with `409 Conflict`. So is a stage that another request got ahead of, with `took another step meanwhile`: ask again. Poll the run until it is `READY` before each request. Use LLM credentials for a provider whose `api` is `OPENAI`: with another provider, `extract` fails on xlsx, docx and PDF files and draws no entity schema, and `transform` fails.
 
-1. Wait for the first extraction. ODM queues `extract-1` when the run is `READY`, so you send no request. Once it has `SUCCEEDED`, the step carries `reviewKind` `extraction` and `review` `AWAITING`. If it `FAILED`, extract again with a `path`, and a `bucket` if it is not the run's:
+1. Wait for the first extraction. ODM starts `extract-1` itself, so you send no request. Once it has `SUCCEEDED`, the step carries `reviewKind` `extraction` and `review` `AWAITING`. If it `FAILED`, extract again with a `path`, and a `bucket` if it is not the run's:
 
     ```text
     POST /api/v1/harmonisation/runs/{id}/extract
@@ -150,7 +150,7 @@ A run takes a study through three stages, Read, Transform and Import, as the ste
     {"templateId": "public_studies"}
     ```
 
-    The step, `transform-1`, has `basedOn` set to the latest successful extract step, which becomes `APPROVED`. Once it has `SUCCEEDED`, read its review (`reviewKind` `transformation`) as in item 2. Its payload has `version` `2` and lists every file of the package in `files`, `study.tsv` and `samples.tsv` first, each with `imported`, a preview of its first rows, and its row and column counts; `errors` lists the parts of Transform that failed, and `dropped` the source columns the package leaves out. Once the step has sent its review payload, the run's `study` names the study the package makes, its `title` and `tags`, in place of the extraction's: see [Run](harmonisation-api-reference.md#run).
+    The step, `transform-1`, has `basedOn` set to the latest successful extract step, which becomes `APPROVED`. Once it has `SUCCEEDED`, read its review (`reviewKind` `transformation`) as in item 2. Its payload has `version` `2` and lists every file of the package in `files`, `study.tsv` and `samples.tsv` first, each with `imported`, a preview of its first rows, and its row and column counts; `errors` lists the parts of Transform that failed, and `dropped` the source columns the package leaves out. Once the step has ended, the run's `study` names the study the package makes, its `title` and `tags`, in place of the extraction's: see [Run](harmonisation-api-reference.md#run).
 
     The step's `storedFiles` lists every file of the package, to download as in item 2.
 
@@ -176,7 +176,7 @@ Once a transform step has succeeded, the run takes no more extract steps, and on
 POST /api/v1/harmonisation/runs/{id}/finish
 ```
 
-The response, `200 OK`, is the run, now `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down. A run whose export succeeded needs no call: ODM finishes it. Finish any other run you are done with, and poll it until its `status` is `FINISHED`, with `finishedAt` and `exitCode` set. A run that was still `PENDING` is `FINISHED` at once.
+The response, `200 OK`, is the run, now `FINISHING`: the step in progress runs to its end, the steps that have not started are `SKIPPED`, and the run shuts down. A run whose export succeeded needs no call: ODM finishes it. Finish any other run you are done with, and poll it until its `status` is `FINISHED`, with `finishedAt` and `exitCode` set. A run whose processing environment was not ready yet is `FINISHED` at once. While the run's processing environment does not answer, the request fails with `503 Service Unavailable`: ask again.
 
 Finishing is the only call that ends a run, and the UI's **Cancel run** button makes it. Finishing a run again, or a run that is over, returns it unchanged.
 

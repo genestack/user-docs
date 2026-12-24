@@ -57,7 +57,7 @@ Click **Delete** in the provider's row and confirm. The provider and its models 
 
 Curators who chose it keep their credentials, but cannot start a run until they choose another provider: their Profile page says *Your provider is no longer offered: choose another*.
 
-A change here applies to runs that have already started too, from their next step that calls the LLM: each such step takes its Curator's provider and model as they are when it starts. Until a Curator whose provider or model you removed chooses another, Transform and the LLM check fail in their open runs, and Read plans by file names only.
+A change here applies to runs that have already started too, from their next step that calls the LLM: each such step takes its Curator's provider and model as they are when it is asked for. Until a Curator whose provider or model you removed chooses another, Transform and the LLM check fail in their open runs, and Read plans by file names only.
 
 ## Related
 

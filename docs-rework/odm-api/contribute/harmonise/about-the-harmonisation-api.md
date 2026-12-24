@@ -31,9 +31,9 @@ Every call needs an API token or an access token; see [Authentication and tokens
 
 When ODM starts an `export` step of your run, which imports into ODM, it creates an API token for you, in your request for the step, named `Harmonise-<run id>-<step id>-` and 8 random hexadecimal digits, and the step calls ODM with it: whatever it reads or writes in ODM, it does with your permissions. Each export gets a token of its own. The tokens are listed among your tokens while the run is open, and ODM deletes them once the run is over.
 
-## Credentials are taken when each step starts
+## Credentials are taken when each step is asked for
 
-You cannot start a run without LLM credentials that ODM can use: the start is refused with `409 Conflict`, and nothing is created. The steps that use the LLM, `check-llm`, `extract` and `transform`, take your credentials as they are when they start, so credentials you save, change or delete apply to the next such step, in the runs already open too. Until you have usable credentials again, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only. ODM never returns your key: credentials are read back without it.
+You cannot start a run without LLM credentials that ODM can use: the start is refused with `409 Conflict`, and nothing is created. The steps that use the LLM, `check-llm`, `extract` and `transform`, take your credentials as they are when they are asked for, so credentials you save, change or delete apply to the next such step, in the runs already open too. Until you have usable credentials again, `check-llm` and `transform` fail with `LLM_KEY_MISSING`, and `extract` plans by file names only. ODM never returns your key: credentials are read back without it.
 
 ## Runs are kept
 
@@ -43,7 +43,7 @@ A run's technical log is not part of the API. The run writes it to the logs of t
 
 ## When the API is unavailable
 
-Runs depend on the cluster their processing environments run on, and their history is kept in ODM's analytics database. When either cannot be reached, calls about runs fail with `503 Service Unavailable`; retry them later.
+Runs depend on the cluster their processing environments run on, and their history is kept in ODM's analytics database. When either cannot be reached, calls about runs fail with `503 Service Unavailable`; retry them later. When only a run's own processing environment does not answer, the run still reads, as ODM last stored it, with `connected` `false`, and asking it for a step or finishing it fails with `503 Service Unavailable`.
 
 ## Related
 

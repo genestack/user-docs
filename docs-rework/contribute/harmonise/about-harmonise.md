@@ -12,7 +12,7 @@ Harmonise prepares the raw files of a study for ODM with the help of a large lan
 
 ## Runs
 
-A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run waits for your instructions. It takes them one at a time, in the order you give them: an instruction you give while another is in progress waits for its turn. Each instruction is a step of the run, and the run page lists them with their results.
+A run is one working session of Harmonise. When you start a run, ODM starts a processing environment for it, separate from ODM itself, and the run waits for your instructions. It takes them one at a time: an instruction you give while another is in progress is refused, except a check of your LLM key, which waits for its turn. Each instruction is a step of the run, and the run page lists them with their results.
 
 A run stays open until it is finished: ODM finishes it once its import succeeded, and you finish it with **Cancel run**. A step, once started, runs to its end, and finishing a run waits for it. The Harmonise page lists a run finished without an import as **Cancelled**; see [Find a run again](start-and-finish-a-run.md#find-a-run-again). For the states a run goes through, see [Run lifecycle](run-lifecycle.md).
 
@@ -51,7 +51,7 @@ When a run starts an import, ODM creates an API token for you, named `Harmonise-
 
 A run calls an LLM with your own API key, for a provider and a model you choose on your Profile page. The calls go from the run straight to the provider, so the provider bills them to your account with it. Which providers and models you can choose from is up to a user with the **Harmonisation Administrator** role; see [Manage LLM providers](../../admin/manage-users/manage-llm-providers.md).
 
-You cannot start a run until you have saved credentials that ODM can use. Each step of a run that calls the LLM takes your credentials as they are when it starts: credentials you save later apply to the next such step, in the runs already open too. ODM never shows your key again once it is saved. See [Save your LLM credentials](save-your-llm-credentials.md).
+You cannot start a run until you have saved credentials that ODM can use. Each step of a run that calls the LLM takes your credentials as they are when it is asked for: credentials you save later apply to the next such step, in the runs already open too. ODM never shows your key again once it is saved. See [Save your LLM credentials](save-your-llm-credentials.md).
 
 ## Runs are kept
 

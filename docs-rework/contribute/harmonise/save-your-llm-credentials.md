@@ -39,7 +39,7 @@ A key is 1 to 1024 printable ASCII characters, without spaces.
 - **A new key:** type it into **API key** and click **Save**.
 - **Another provider:** choose it and its model, and type your key for that provider: another provider needs its own key.
 
-What you save applies to the next step that calls the LLM, in the runs already open too.
+What you save applies to the next step you ask for that calls the LLM, in the runs already open too.
 
 ## Delete your credentials
 
@@ -65,11 +65,11 @@ A failed step says why in a sentence, with the provider's answer, and links to y
 | The provider refused your key. | Check the key with your provider, and save it again. |
 | The provider does not know your model, or your key may not use it. | Choose a model your key may use, and save. |
 | The provider did not answer. | Try again later. If it persists, ask your administrator whether ODM can reach the provider. |
-| No usable credentials were saved when the step started. | Save your credentials. |
+| No usable credentials were saved when the step was asked for. | Save your credentials. |
 
 A step can also fail for another reason, such as an answer from the provider that ODM does not expect, or a provider address it cannot call. Its message then says why.
 
-Each step that calls the LLM takes your credentials as they are when it starts, so a key you fix applies to the next such step, in the run that found the problem too.
+Each step that calls the LLM takes your credentials as they are when it is asked for, so a key you fix applies to the next such step, in the run that found the problem too.
 
 A transformation that calls the LLM fails for the same causes, and says so in the same way. Read fails only when no file of the folder could be read: a file that the LLM could not read is listed as failed, and an entity schema that the LLM could not draw is reported as an error of Read. A transformation also fails when your provider does not use the OpenAI API: see [Which provider to choose](#which-provider-to-choose).
 
