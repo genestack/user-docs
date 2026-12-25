@@ -38,7 +38,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 
 | Status | When |
 | --- | --- |
-| `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; a first extraction without `path`, or with a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
+| `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; an extraction without `feedback` that has no `path`, or a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Harmonise user, or, to change providers, not an LLM Providers Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
@@ -57,7 +57,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `finishedAt` | When ODM ended the run; set once it is `FINISHED` or `FAILED`. |
 | `exitCode` | `0` once the run shut down cleanly; for a failed run, the exit code of its process, if it exited. Absent otherwise. |
 | `reason` | Why the run waits, failed or ended as it did, for example `ErrImagePull` or `Finished before its Pod was ready`. |
-| `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run's processing environment is ready. A first extraction reads `bucket` when it names none; an extraction with `feedback` reads the bucket of the attempt it revises. |
+| `bucket`, `path` | The folder the run was started on: its bucket and the folder in it. ODM extracts it as `extract-1` once the run's processing environment is ready. An extraction without `feedback` reads `bucket` when it names none; an extraction with `feedback` keeps the bucket of the attempt it revises. |
 | `connected` | Whether the run's processing environment answered this request. While it does not, the run is shown as ODM last stored it, and takes no step. `false` once the run is over. |
 | `steps` | The [steps](#steps) you asked for, in order, and `shutdown` last once the run shuts down. |
 | `study` | The study the run harmonises, its `title` and its `tags`, as the run read them from a step's review payload. Absent until a step has named one. |
@@ -135,7 +135,7 @@ Anything else is refused with `409 Conflict`. A failed export does not count: an
 | `attemptStepId` | Required. The attempt reviewed: the latest successful step of the same phase. |
 | `comments` | Required. 1 to 100 comments, each with a `comment`, 1 to 4000 characters, and an optional `context`, at most 500 characters, such as `file:raw/samples.csv` or `entity_schema`. |
 
-ODM keeps the feedback with the step, and the run does not use it: an `extract` step with `feedback` reads the folder and draws the entity schema again, and a `transform` step with `feedback` runs Transform again on the same extraction and template, both without the comments.
+ODM keeps the feedback with the step, and the run does not use it: an `extract` step with `feedback` reads the copy of the folder the run made before, not the bucket, and draws the entity schema again, and a `transform` step with `feedback` runs Transform again on the same extraction and template, both without the comments.
 
 ### Step statuses
 
@@ -264,7 +264,7 @@ What `PUT` takes:
 | --- | --- |
 | `id` | Chosen when the provider is added, and fixed after: lowercase letters, digits and hyphens, at most 64 characters. |
 | `name` | The name users see, at most 128 characters. |
-| `api` | The API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. |
+| `api` | The provider's API: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Runs call an LLM over `OPENAI` only. |
 | `baseUrl` | The root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. Fixed once the provider is added: a `PUT` with another is refused with `400 Bad Request`. |
 | `models` | At least one model, as the provider names them, in printable ASCII without spaces. Returned sorted. |
 | `enabled` | Whether users can choose the provider, and runs use it. `true` when a request leaves it out, also in `PUT`. |

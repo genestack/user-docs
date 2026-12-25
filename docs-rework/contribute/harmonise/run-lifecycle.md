@@ -68,7 +68,7 @@ Each run has storage of its own for the files it works on, of a size your admini
 
 ## Finishing: FINISHING and FINISHED
 
-Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its import succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, then the run shuts down, its last step, `shutdown`. Once its processing environment has stopped and been removed, the run is `FINISHED`. Finishing a run again, or a run that is over, changes nothing.
+Finishing is the only way to end a run. The run page's **Cancel run** button finishes it, and ODM finishes a run itself once its import succeeded. When you finish a run, it becomes `FINISHING`: the step in progress runs to its end, then the run shuts down, its last step, `shutdown`. Once it has shut down, the run is `FINISHED`, and then its processing environment is removed. Finishing a run again, or a run that is over, changes nothing.
 
 A run you finish while its processing environment is still being set up has nothing to shut down: the run is `FINISHED` at once, with the reason `Finished before its Pod was ready`, and its processing environment is removed.
 

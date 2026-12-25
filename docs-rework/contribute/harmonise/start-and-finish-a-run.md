@@ -64,7 +64,7 @@ The list reads a run's status from its state and its steps:
 | --- | --- |
 | Starting | The run is `PENDING`. |
 | Running | A step is in progress. |
-| Waiting for human | The run is `READY` and waits for your next step: name a folder to extract, review the latest attempt, or try again after a failed attempt. |
+| Waiting for human | The run is `READY` and waits for your next step: review the latest attempt, or try again after a failed attempt. |
 | Imported | An import (an `export` step) succeeded: the study is in ODM. The run may still be open, or have failed after the import. |
 | Failed | The run is `FAILED`, without an import. |
 | Cancelled | You finished the run, which is `FINISHING` or `FINISHED`, without an import. |

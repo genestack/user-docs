@@ -37,7 +37,7 @@ Click the three-line menu at the top left of the Dashboard and select **LLM Prov
 2. Fill in the provider:
     - **Id**: a short identifier of lowercase letters, digits and hyphens, at most 64 characters. It cannot be changed later.
     - **Name**: the name users see.
-    - **API**: the API runs speak to the provider: **Anthropic**, or **OpenAI or compatible** for OpenAI and services compatible with its API. Only the latter can take a study through every stage: see [Which provider to choose](../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
+    - **API**: the provider's API: **Anthropic**, or **OpenAI or compatible** for OpenAI and services compatible with its API. Only the latter can take a study through every stage: see [Which provider to choose](../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
     - **Base URL**: the root of the provider's API, starting with `https://` and without a version, for example `https://api.anthropic.com`. It cannot be changed later.
     - **Models**: one per line, as the provider names them.
     - **API key**: any key for the provider, 1 to 1024 printable ASCII characters, without spaces. ODM checks the models with it and does not store it: users save keys of their own.

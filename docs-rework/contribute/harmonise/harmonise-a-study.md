@@ -41,7 +41,7 @@ Read stores the blocks of every file, then draws the study's entity schema from 
 1. Wait for the attempt, `extract-1`. If it failed, the **Extract** form opens with the bucket and the folder filled in: correct them, then click **Extract**.
 2. Once the attempt has succeeded, the **Read** card shows how many files the folder has, and how many were read, failed, or have no reader for their format.
 
-If every file failed, the attempt fails and the run page shows why. Start the extraction again.
+If every file failed, the attempt fails and the run page shows why. Start the extraction again, or, if you corrected files in the bucket, start a new run.
 
 ### Download the input files
 
@@ -63,7 +63,7 @@ Read's **Findings** are:
 Check the files in **Source data** and the entities and their links in **Entity schema**, then do one of the following:
 
 - **What Read found is right.** Click **Approve as it is** on the **Read** card. This starts Transform, to the template `public_studies`; see [Transform](#transform). After that, Read can no longer be rerun. **Approve as it is** is disabled while Read has no entity schema, as Transform needs one.
-- **Something is wrong.** Write a comment on a finding, or click **Comment** on a file or a block in **Source data**. **My comments** lists your comments. Then click **Rerun with N changes**, which replaces **Approve as it is** once you have a comment. The run reads the same folder again, as a new attempt, `extract-2`.
+- **Something is wrong.** Write a comment on a finding, or click **Comment** on a file or a block in **Source data**. **My comments** lists your comments on files and blocks; a comment on a finding stays with the finding. Then click **Rerun with N changes**, which replaces **Approve as it is** once you have a comment. The run reads the copy of the folder it made before, as a new attempt, `extract-2`: to read files changed in the bucket since, start a new run.
 
 !!! note
     ODM keeps your comments with the new attempt, but Read does not use them: it reads the files and draws the entity schema again without them.
@@ -81,7 +81,7 @@ Transform writes the package for the template from the entity schema, in three p
 | `metadata_<name>.tsv` | The metadata of that measurement, such as how it was processed. |
 
 1. Wait until the attempt, `transform-1`, has succeeded. The **Transform** card shows the package's files, with the rows of the study, samples, libraries and preparations, and how many data and metadata files there are.
-2. Read Transform's **Findings**: each part that failed, as an error, and each column of the source data that the package leaves out, with why, as a note. Check the files in **Harmonised data**.
+2. Read Transform's **Findings**: each part that failed, as an error; each measurement that the package leaves out, with why, as a warning; each issue Transform left open, as a note; and each column of the source data that the package leaves out, with why, as a note. Check the files in **Harmonised data**.
 3. Click **Approve as it is** on the **Transform** card. This opens the Import stage; nothing is sent to the run yet.
 
 Transform takes no comments. Once it has succeeded, the run takes no more Read attempts, and the run page offers no rerun of Transform: to get a different result, finish the run and start a new one.

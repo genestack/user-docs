@@ -106,7 +106,7 @@ POST /api/v1/llm/providers
 ```
 
 - `id` is fixed once the provider is added: lowercase letters, digits and hyphens, at most 64 characters. An `id` in use, even by a disabled provider, is refused with `409 Conflict`.
-- `api` is the API runs speak to the provider: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Only `OPENAI` can take a study through every stage: see [Which provider to choose](../../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
+- `api` is the provider's API: `ANTHROPIC`, or `OPENAI`, which also covers endpoints compatible with OpenAI's API. Only `OPENAI` can take a study through every stage: see [Which provider to choose](../../../contribute/harmonise/save-your-llm-credentials.md#which-provider-to-choose).
 - `baseUrl` is the root of the provider's API: `https`, without a version, user info, query or fragment, for example `https://api.anthropic.com`. It receives the API keys of the users who choose this provider.
 - `models` lists at least one model, as the provider names it.
 - `apiKey` is any key for the provider, 1 to 1024 printable ASCII characters, without spaces. ODM neither stores nor returns it.

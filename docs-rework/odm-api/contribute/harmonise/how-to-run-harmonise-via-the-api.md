@@ -106,7 +106,7 @@ Use LLM credentials for a provider whose `api` is `OPENAI`: with another provide
 
     The response is the file. See [Stored files](harmonisation-api-reference.md#stored-files).
 
-3. To rerun Read, extract again with `feedback` naming the latest successful extract step. The new attempt, `extract-2`, has `revises` `extract-1`, and reads the same bucket and path unless you give others:
+3. To rerun Read, extract again with `feedback` naming the latest successful extract step. The new attempt, `extract-2`, has `revises` `extract-1`, and keeps the same bucket and path unless you give others:
 
     ```json
     {
@@ -119,7 +119,7 @@ Use LLM credentials for a provider whose `api` is `OPENAI`: with another provide
     }
     ```
 
-    A comment's `context` is free text, such as `file:raw/samples.csv` or `entity_schema`, or empty for the whole attempt. ODM keeps the comments with the step, and the run does not use them: it reads the folder and draws the entity schema again. Once `extract-2` has succeeded, `extract-1` is `superseded`, with `review` `CHANGES_REQUESTED`.
+    A comment's `context` is free text, such as `file:raw/samples.csv` or `entity_schema`, or empty for the whole attempt. ODM keeps the comments with the step, and the run does not use them: it reads the copy of the folder it made before, and draws the entity schema again. To read files changed in the bucket since, start a new run. Once `extract-2` has succeeded, `extract-1` is `superseded`, with `review` `CHANGES_REQUESTED`.
 
 4. To approve the extraction, transform it, naming the template:
 
