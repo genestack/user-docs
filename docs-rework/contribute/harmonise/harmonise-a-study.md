@@ -10,6 +10,7 @@ This guide explains how to take a study through a Harmonise run in three stages:
 ## Prerequisites
 
 - Membership of the **Curator** group.
+- The **Study Creator** role, which Import needs to create the study in ODM. See [Assign and remove roles](../../admin/manage-users/assign-and-remove-roles.md).
 - LLM credentials for a provider that uses the OpenAI API, saved on your Profile page. Transform needs one, and so does the entity schema that Read draws: with another provider, Read draws no entity schema, and the run cannot go on to Transform. See [Save your LLM credentials](save-your-llm-credentials.md#which-provider-to-choose).
 - The study's raw files in a folder of the S3 storage your ODM instance is set up with.
 - A run started on the study's folder. See [Start and finish a run](start-and-finish-a-run.md#start-a-run).

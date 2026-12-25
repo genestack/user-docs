@@ -13,6 +13,7 @@ For the concepts behind runs, see [About the Harmonisation API](about-the-harmon
 
 - An API token. See [Authentication and tokens](../../getting-started/authentication-and-tokens.md).
 - Curator group membership.
+- The **Study Creator** role, which the `export` step needs to create the study in ODM. See [Assign and remove roles](../../../admin/manage-users/assign-and-remove-roles.md).
 - LLM credentials that ODM can use. See [Manage LLM credentials via the API](manage-llm-credentials-via-the-api.md).
 
 ## Step 1: Check your LLM credentials
