@@ -48,6 +48,8 @@ Use the top-right definition selector to navigate between API surfaces. Most def
 - `xrefsets`, cross-reference mapping sets built from reference data (for example, Ensembl and NCBI)
 - `templates`, metadata templates and their fields, read-only and open to all users (see [Read templates through the REST API](../contribute/templates/read-templates.md))
 - `processorsController`, transformations: configurations, images, and jobs (see [About the Processors Controller](../contribute/transformations/about-processors-controller.md))
+- `harmonisation`, Harmonise runs (see [About the Harmonisation API](../contribute/harmonise/about-the-harmonisation-api.md))
+- `llm`, LLM providers with their models, and your own LLM credentials (see [Manage LLM credentials via the API](../contribute/harmonise/manage-llm-credentials-via-the-api.md))
 - `job`, asynchronous job status
 - `tasks`, background task status
 - `audit`, retrieval of audit event records
