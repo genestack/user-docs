@@ -8,7 +8,7 @@ tab: contribute
 Harmonise prepares the raw files of a study for ODM with the help of a large language model (LLM). This section covers what Harmonise is, how a run moves from its start to its finish, how to take a study through its stages, and how to save the LLM credentials your runs use. For the same operations through the API, see [Harmonise via API](../../odm-api/contribute/harmonise/about-the-harmonisation-api.md).
 
 !!! info
-    Harmonise is available to users who are part of the **Curator** group within ODM.
+    Harmonise is available to users who are part of the **Curator** group within ODM. To start a run, you also need the **Study Creator** role.
 
 ## In this section
 

@@ -16,7 +16,7 @@ Harmonise users are the members of the **Curator** group.
 | Method and path | Who | Does | Returns |
 | --- | --- | --- | --- |
 | `GET /api/v1/harmonisation/runs` | Harmonise users | Lists the runs you started, newest first, those that are over included | `200`, runs without the files their steps stored |
-| `POST /api/v1/harmonisation/runs` | Harmonise users | Starts a run on the folder its body names, if your LLM credentials work | `201`, the run |
+| `POST /api/v1/harmonisation/runs` | Harmonise users with the **Study Creator** role | Starts a run on the folder its body names, if your LLM credentials work | `201`, the run |
 | `GET /api/v1/harmonisation/runs/{id}` | Harmonise users | Reads a run you started | `200`, the run |
 | `POST /api/v1/harmonisation/runs/{id}/extract` | Harmonise users | Starts an `extract` step, Read: the first extraction again after it failed, or a rerun of the latest one with comments | `201`, the step |
 | `POST /api/v1/harmonisation/runs/{id}/transform` | Harmonise users | Starts a `transform` step: approves the latest extraction, or reruns the latest transformation with comments | `201`, the step |
@@ -40,7 +40,7 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | --- | --- |
 | `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; an extraction without `feedback` that has no `path`, or a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
-| `403 Forbidden` | Not a Harmonise user, or, to change providers, not an LLM Providers Administrator. |
+| `403 Forbidden` | Not a Harmonise user, or, to start a run, without the **Study Creator** role, or, to change providers, not an LLM Providers Administrator. |
 | `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
 | `409 Conflict` | Starting a run without usable LLM credentials, or with ones whose provider refuses the key, does not have the model, or does not answer; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use, even by a disabled provider. |
 | `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A file download also needs ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
