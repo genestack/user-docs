@@ -10,6 +10,7 @@ This guide explains how to start a Harmonise run, how to finish it, and how to f
 ## Prerequisites
 
 - Membership of the **Curator** group.
+- The **Study Creator** role, as the run's import creates the study in ODM as you. See [Assign and remove roles](../../admin/manage-users/assign-and-remove-roles.md).
 - LLM credentials that ODM can use, saved on your Profile page. See [Save your LLM credentials](save-your-llm-credentials.md).
 - The name of the S3 bucket that holds the study's files. ODM reads only the buckets your administrator has set it up for.
 
@@ -22,7 +23,7 @@ This guide explains how to start a Harmonise run, how to finish it, and how to f
 5. Click **Start run**. The new run's page opens.
 6. Wait while the run is **Starting**: ODM is setting up its processing environment. Once that is ready, the run reads the folder by itself, as its first attempt, `extract-1`.
 
-**Start run** stays disabled until you enter a bucket and a folder. If **New run** is disabled, point at it to see why. Usually it is because you have no LLM credentials ODM can use: follow the link to your Profile page and save them.
+**Start run** stays disabled until you enter a bucket and a folder. If **New run** is disabled, point at it to see why. Either you do not have the **Study Creator** role: ask your administrator for it. Or you have no LLM credentials ODM can use: follow the link to your Profile page and save them.
 
 When you click **Start run**, ODM first checks your LLM credentials with their provider. If they no longer work, for example because your key has expired, no run starts, and the dialog says why: see [Check your key](save-your-llm-credentials.md#check-your-key).
 

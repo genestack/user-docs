@@ -24,7 +24,7 @@ The Harmonisation API lives under `/api/v1/harmonisation`, and the LLM API under
 
 Every call needs an API token or an access token; see [Authentication and tokens](../../getting-started/authentication-and-tokens.md).
 
-- **Runs and LLM credentials** are for users in the **Curator** group. Each sees and steers only the runs they started, and reads and changes only their own credentials. Other users get `403 Forbidden`.
+- **Runs and LLM credentials** are for users in the **Curator** group. Each sees and steers only the runs they started, and reads and changes only their own credentials. Other users get `403 Forbidden`. To start a run, a user also needs the **Study Creator** role, because the run's `export` step creates a study.
 - **LLM providers** can be listed by the same users and by holders of the **LLM Providers Administrator** role. Only LLM Providers Administrators can add, change or disable them, because a provider's base URL receives the API keys of the users who choose it.
 
 ## A run works as you

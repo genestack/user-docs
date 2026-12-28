@@ -51,7 +51,7 @@ The response, `201 Created`, is the new run:
 }
 ```
 
-Record the `id`: every other call about the run takes it. A start without a body, without `bucket` or `path`, with a blank `bucket` or `path` (`""` or `/`), or with a bucket that is not a valid S3 bucket name, is refused with `400 Bad Request`. If your LLM credentials do not work, it is refused with `409 Conflict`. In both cases no run is created.
+Record the `id`: every other call about the run takes it. A start without a body, without `bucket` or `path`, with a blank `bucket` or `path` (`""` or `/`), or with a bucket that is not a valid S3 bucket name, is refused with `400 Bad Request`. Without the **Study Creator** role, it is refused with `403 Forbidden`. If your LLM credentials do not work, it is refused with `409 Conflict`. In each case no run is created.
 
 ## Step 3: Wait until the run is ready
 
