@@ -23,7 +23,7 @@ Harmonise users are the members of the **Curator** group.
 | `POST /api/v1/harmonisation/runs/{id}/export` | Harmonise users | Starts an `export` step, Import: approves the latest transformation | `201`, the step |
 | `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/review` | Harmonise users | Reads the review payload of an `extract` or a `transform` step | `200`, the [review](#review) |
 | `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/entity-schema` | Harmonise users | Reads the entity schema page of an `extract` step | `200`, the [entity schema page](#entity-schema-page), `text/html` |
-| `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` | Harmonise users | Downloads a file an `extract` or a `transform` step of the run stored, also once the run is over | `200`, the [file](#stored-files), `application/octet-stream` |
+| `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` | Harmonise users | Downloads a file an `extract` or a `transform` step of the run stored, or the step's review payload, also once the run is over | `200`, the [file](#stored-files), `application/octet-stream` |
 | `POST /api/v1/harmonisation/runs/{id}/finish` | Harmonise users | Finishes a run. ODM also finishes a run once its export succeeded | `200`, the run |
 | `GET /api/v1/llm/credentials` | Harmonise users | Reads your credentials, without the key | `200`, the credentials |
 | `PUT /api/v1/llm/credentials` | Harmonise users | Saves your credentials, replacing any saved before | `200`, the credentials |
@@ -41,9 +41,9 @@ A run's `{id}` is its number. There is no endpoint to delete a run. Finishing is
 | `400 Bad Request` | A run id or a file id that is not a number, or an invalid body, such as a run start without `bucket` or `path`, with a blank one, or with a bucket that is not a valid S3 bucket name; an extraction without `feedback` that has no `path`, or a blank one; a first transformation without `templateId`; or feedback outside its [limits](#feedback). See each endpoint in Swagger. |
 | `401 Unauthorized` | No valid token. |
 | `403 Forbidden` | Not a Harmonise user, or, to start a run, without the **Study Creator** role, or, to change providers, not an LLM Providers Administrator. |
-| `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file ODM's storage no longer has, no credentials saved, or no provider with this id. |
+| `404 Not Found` | No run with this id that you started, no step with this id in it, a step without a review payload, an extract step without an entity schema page, no file with this id that a step of the run stored, a stored file or a review payload ODM's storage no longer has, no credentials saved, or no provider with this id. |
 | `409 Conflict` | Starting a run without usable LLM credentials, or with ones whose provider refuses the key, does not have the model, or does not answer; a step on a run that cannot take one now, because it is not ready yet or is finishing or over; a phase the run cannot take now (see [Phases](#phases)); an `extract`, `transform` or `export` step the run did not start because it took another step meanwhile, which you can ask for again; adding a provider whose id is in use, even by a disabled provider. |
-| `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A file download also needs ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
+| `503 Service Unavailable` | The cluster the runs' processing environments run on, or the database that keeps their history, cannot be reached, or, for a step, a finish or a review, the run's processing environment does not answer. A review, an entity schema page and a file download also need ODM's storage, and a run that is over, its reviews and its files do not need the cluster. Retry later. |
 
 ## Run
 
@@ -105,6 +105,7 @@ See [Run lifecycle](../../../contribute/harmonise/run-lifecycle.md) for how a ru
 | `revises` | The attempt of the same phase an `extract` or a `transform` step revises; absent for the first attempt of a phase. |
 | `feedback` | The comments a revising step carries: `attemptStepId` and `comments`. Absent in run lists. |
 | `reviewKind` | `extraction` or `transformation`, once the step has a review payload. |
+| `reviewFileId` | The number of the step's review payload among the run's files, once the step has one: download it with this number as `{fileId}`, see [Stored files](#stored-files). Absent in run lists. |
 | `review` | For a successful `extract` or `transform` step: `AWAITING`, nothing asked on it yet; `APPROVED`, a later step is built on it; `CHANGES_REQUESTED`, a later step's feedback names it. When both happened, the latest counts. |
 | `superseded` | `true` for an `extract` or a `transform` step once a later attempt of its phase has succeeded. Nothing can be built on it or comment on it. |
 
@@ -216,16 +217,16 @@ The `export` step imports the `study.tsv` and `samples.tsv` of `files` exactly a
 
 What `GET /api/v1/harmonisation/runs/{id}/steps/{stepId}/entity-schema` returns: `entity_schema.html` of an `extract` step's review payload, a self-contained HTML page that draws the study's entities and the id links between them. It has its script and styles inline, and loads nothing from the network. It never changes once the step has its review payload.
 
-ODM serves it as `text/html; charset=utf-8`, with `X-Content-Type-Options: nosniff` and a `Content-Security-Policy` of its own, `sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:`, so that it can be shown in an `iframe` by its URL. It answers `404 Not Found` when the step is not an `extract` step, has no review payload, or has no entity schema, or when its `html` is empty, as it is when the entity schema has an `error`.
+ODM serves it as `text/html; charset=utf-8`, with `X-Content-Type-Options: nosniff` and a `Content-Security-Policy` of its own, `sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:`, so that it can be shown in an `iframe` by its URL. It answers `404 Not Found` when the step is not an `extract` step, has no review payload, or has no entity schema, when ODM's storage no longer has the review payload, or when its `html` is empty, as it is when the entity schema has an `error`.
 
 ## Stored files
 
-What a step's `storedFiles` lists, and what `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` downloads. The run stores these files in ODM's internal storage, where they stay once its processing environment is gone. ODM never deletes them.
+What a step's `storedFiles` lists, and what `GET /api/v1/harmonisation/runs/{id}/files/{fileId}` downloads. It also downloads a step's review payload, which `storedFiles` does not list: the step's `reviewFileId` is its number. The run stores these files in ODM's internal storage, where they stay once its processing environment is gone. ODM never deletes them.
 
 | Field | Description |
 | --- | --- |
 | `path` | The file's path, `/`-separated. For an `extract` step, its key relative to the folder the step read, for example `raw/samples.csv`. For a `transform` step, its path within the package, for example `study.tsv`. |
-| `fileId` | The file's number in the run: 1, 2, 3, … in the order the run's steps stored files, and the `{fileId}` to download it with. It is not the file's id in ODM's storage, which the API does not return. |
+| `fileId` | The file's number in the run: 1, 2, 3, … in the order the run's steps stored files, review payloads included, and the `{fileId}` to download it with. It is not the file's id in ODM's storage, which the API does not return. |
 | `size` | Size in bytes. |
 
 Which files a step stores:
@@ -235,9 +236,9 @@ Which files a step stores:
 
 A step adds files to `storedFiles` while it runs: read the list once the step has ended.
 
-A step that cannot store a file fails, and its `error` names the file and the status the storage answered, for example `Failed to store the input file raw/samples.csv in ODM's storage: the storage service answered INTERNAL` or `Failed to store the Package file study.tsv in ODM's storage: the storage service answered INTERNAL`. Its `storedFiles` lists the files it stored before. The rest of the storage's answer can name the file's id in ODM's storage, so it is only in the run's technical log, where your administrator can read it.
+A step that cannot store a file fails, and its `error` names the file and the status the storage answered, for example `Failed to store the input file raw/samples.csv in ODM's storage: the storage service answered INTERNAL` or `Failed to store the Package file study.tsv in ODM's storage: the storage service answered INTERNAL`. Its `storedFiles` lists the files it stored before. A step that cannot store its review payload fails too, for example with `Failed to store the extraction to review in ODM's storage: the storage service answered INTERNAL`. The rest of the storage's answer can name the file's id in ODM's storage, so it is only in the run's technical log, where your administrator can read it.
 
-The download returns the file's bytes as `application/octet-stream`, an attachment named after the last segment of `path`. It takes the same access as `GET /api/v1/harmonisation/runs/{id}`, and answers `404 Not Found` when no step of the run stored a file with this `fileId`, or when ODM's storage no longer has the file.
+The download returns the file's bytes as `application/octet-stream`, an attachment named after the last segment of `path`, or `review.json` for a review payload, which holds the [review](#review)'s `payload`. It takes the same access as `GET /api/v1/harmonisation/runs/{id}`, and answers `404 Not Found` when no step of the run stored a file with this number, or when ODM's storage no longer has the file.
 
 ## LLM credentials
 
