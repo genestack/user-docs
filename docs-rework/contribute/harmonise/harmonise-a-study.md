@@ -101,9 +101,9 @@ While the **Transform** card is picked, the run page lists the stored files belo
 
 The Import stage shows the **Package to import**: every file of the package, with its entity, rows, columns and size, and a preview of the file you select. A file of one row, such as `study.tsv`, shows as a record, as in **Harmonised data**. Each file has its own preview here, the data and the metadata of a measurement included.
 
-The import sends ODM `study.tsv` and `samples.tsv`, marked **to import into ODM** (**imported into ODM** once the import has succeeded), and ODM imports them as you, as the study and its samples, linked to each other. It sends them exactly as the preview shows them: it does not build the package again. The other files of the package are not imported: see [Download the package files](#download-the-package-files).
+ODM imports `study.tsv` and `samples.tsv`, marked **to import into ODM** (**imported into ODM** once the import has succeeded), as you, as the study and its samples, linked to each other. It imports the files the run stored, exactly as the preview shows them: it does not build the package again, and makes no second copy of the files. The other files of the package are not imported: see [Download the package files](#download-the-package-files).
 
-1. Click **Import into ODM**. The run uploads `study.tsv` and `samples.tsv` to ODM, which imports them.
+1. Click **Import into ODM**. ODM imports `study.tsv` and `samples.tsv`.
 2. Wait until the attempt, `export-1`, has succeeded. **Import result** shows the study, with a link to it in ODM, and the rows of the files that went in. The package stays below it.
 3. Click **Open in ODM** to check the study.
 

@@ -144,7 +144,7 @@ Use LLM credentials for a provider whose `api` is `OPENAI`: with another provide
     POST /api/v1/harmonisation/runs/{id}/export
     ```
 
-    The request has no body. The step, `export-1`, imports the `study.tsv` and `samples.tsv` of the transformation's package into ODM as you, exactly as the transformation's review lists them, through the multipart imports `POST /api/v1/jobs/import/study/multipart` and `POST /api/v1/jobs/import/samples/multipart`, then links the samples to the study. ODM keeps the two files, as it keeps every file uploaded to an import (see [Multipart uploads reference](../import-data/multipart-uploads-reference.md#data-management)).
+    The request has no body. The step, `export-1`, imports into ODM, as you, the `study.tsv` and `samples.tsv` that the transformation stored, exactly as its review lists them, then links the samples to the study. ODM makes no second copy of the two files, and they stay in the transformation's `storedFiles` if you delete the study: see [Runs are kept](about-the-harmonisation-api.md#runs-are-kept).
 
     The other files of the package are not imported: download them from the transformation's `storedFiles`. An export of a package without `study.tsv` or `samples.tsv` fails before it imports anything. Once it has `SUCCEEDED`, ODM finishes the run by itself, and its `upload` names the `studyAccession` and the `sampleGroupAccession`.
 
